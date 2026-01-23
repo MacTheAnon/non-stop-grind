@@ -2,8 +2,7 @@
 
 import { useState } from 'react';
 import axios from 'axios';
-// 1. IMPORT UPLOADTHING
-// ADD THIS:
+// IMPORT THE TYPED BUTTON FROM UTILS
 import { UploadButton } from "../utils/uploadthing"; 
 
 export default function AdminDashboard() {
@@ -36,10 +35,10 @@ export default function AdminDashboard() {
     duration: '' 
   });
 
+  // UPDATED: No coverImage needed, just the link
   const [trendingForm, setTrendingForm] = useState({ 
     artist: '', 
     songTitle: '', 
-    coverImage: '', 
     link: '' 
   });
 
@@ -52,8 +51,7 @@ export default function AdminDashboard() {
   };
 
   // --- HELPER: CUSTOM UPLOAD BUTTON ---
-  // This handles the upload UI so we don't copy-paste the same big button 3 times
-  const NSGUploadBtn = ({ endpoint, onUploadComplete }: { endpoint: any, onUploadComplete: (url: string) => void }) => (
+  const NSGUploadBtn = ({ endpoint, onUploadComplete }: { endpoint: "imageUploader" | "audioUploader", onUploadComplete: (url: string) => void }) => (
     <div className="bg-black border border-gray-700 p-4 rounded flex justify-between items-center my-2">
       <span className="text-gray-400 text-sm">Upload File:</span>
       <div className="z-10">
@@ -120,8 +118,8 @@ export default function AdminDashboard() {
     e.preventDefault();
     try {
       await axios.post('/api/trending', trendingForm);
-      alert('Song Added to Trending!');
-      setTrendingForm({ artist: '', songTitle: '', coverImage: '', link: '' });
+      alert('Song/Video Added to Trending!');
+      setTrendingForm({ artist: '', songTitle: '', link: '' });
     } catch (err: any) {
       console.error(err);
       alert(`Error adding song: ${err.response?.data?.error || err.message}`);
@@ -223,7 +221,6 @@ export default function AdminDashboard() {
             onChange={e => setProductForm({...productForm, price: Number(e.target.value)})}
           />
           
-          {/* UPLOAD BUTTON FOR PRODUCT IMAGE */}
           <NSGUploadBtn 
             endpoint="imageUploader" 
             onUploadComplete={(url) => setProductForm({...productForm, image: url})} 
@@ -260,7 +257,6 @@ export default function AdminDashboard() {
             onChange={e => setPodcastForm({...podcastForm, description: e.target.value})}
           />
           
-          {/* UPLOAD BUTTON FOR AUDIO */}
           <NSGUploadBtn 
             endpoint="audioUploader" 
             onUploadComplete={(url) => setPodcastForm({...podcastForm, audioUrl: url})} 
@@ -279,40 +275,38 @@ export default function AdminDashboard() {
         </form>
       )}
 
-      {/* --- 4. TRENDING MUSIC FORM --- */}
+      {/* --- 4. TRENDING MUSIC FORM (UPDATED) --- */}
       {activeTab === 'trending' && (
         <form onSubmit={submitTrending} className="bg-nsg-gray p-6 rounded space-y-4 border border-gray-800">
-          <h2 className="text-xl font-bold mb-4">Add Trending Song</h2>
+          <h2 className="text-xl font-bold mb-4">Add Trending Song/Video</h2>
           <input 
             className="w-full bg-black border border-gray-700 p-3 rounded text-white" 
             placeholder="Artist Name" 
-            value={trendingForm.artist}
-            onChange={e => setTrendingForm({...trendingForm, artist: e.target.value})}
+            value={trendingForm.artist} 
+            onChange={e => setTrendingForm({...trendingForm, artist: e.target.value})} 
           />
           <input 
             className="w-full bg-black border border-gray-700 p-3 rounded text-white" 
             placeholder="Song Title" 
-            value={trendingForm.songTitle}
-            onChange={e => setTrendingForm({...trendingForm, songTitle: e.target.value})}
+            value={trendingForm.songTitle} 
+            onChange={e => setTrendingForm({...trendingForm, songTitle: e.target.value})} 
           />
           
-          {/* UPLOAD BUTTON FOR COVER ART */}
-          <NSGUploadBtn 
-            endpoint="imageUploader" 
-            onUploadComplete={(url) => setTrendingForm({...trendingForm, coverImage: url})} 
-          />
-          {trendingForm.coverImage && <p className="text-purple-500 text-sm">✅ Cover Art Uploaded!</p>}
+          <div className="bg-black border border-gray-700 p-4 rounded text-sm text-gray-400 mb-2">
+            <strong>Tip:</strong> Paste the link. The homepage will automatically turn it into a player.
+            <br />
+            Supported: <strong>Spotify, Apple Music, YouTube</strong>.
+          </div>
 
-          {/* STREAMING LINKS INPUT */}
           <input 
             className="w-full bg-black border border-gray-700 p-3 rounded text-white" 
-            placeholder="Link (Spotify / Apple Music)" 
-            value={trendingForm.link}
-            onChange={e => setTrendingForm({...trendingForm, link: e.target.value})}
+            placeholder="Link (e.g. youtube.com/watch?v=...)" 
+            value={trendingForm.link} 
+            onChange={e => setTrendingForm({...trendingForm, link: e.target.value})} 
           />
           
           <button type="submit" className="bg-purple-600 px-6 py-2 font-bold rounded hover:bg-purple-500 transition w-full">
-            FEATURE SONG
+            FEATURE
           </button>
         </form>
       )}
