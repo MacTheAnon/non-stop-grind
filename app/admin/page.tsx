@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import axios from 'axios';
 // IMPORT THE TYPED BUTTON FROM UTILS
 import { UploadButton } from "../utils/uploadthing"; 
@@ -9,8 +9,12 @@ export default function AdminDashboard() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [password, setPassword] = useState('');
   
-  // Tab State
+  // Tab State - Added 'music' to the default list
   const [activeTab, setActiveTab] = useState('blog'); 
+
+  // --- NEW: MUSIC SETTINGS STATE ---
+  const [musicUrl, setMusicUrl] = useState('');
+  const [musicLoading, setMusicLoading] = useState(false);
 
   // --- FORM STATES ---
   const [blogForm, setBlogForm] = useState({ 
@@ -35,18 +39,52 @@ export default function AdminDashboard() {
     duration: '' 
   });
 
-  // UPDATED: No coverImage needed, just the link
   const [trendingForm, setTrendingForm] = useState({ 
     artist: '', 
     songTitle: '', 
     link: '' 
   });
 
+  // --- USE EFFECT: Fetch Music Settings on Load ---
+  useEffect(() => {
+    // Only fetch if authenticated (optional, but good practice)
+    if (isAuthenticated) {
+      fetch('/api/settings')
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.youtubeAudioUrl) {
+            setMusicUrl(data.youtubeAudioUrl);
+          }
+        })
+        .catch(err => console.error("Failed to fetch settings:", err));
+    }
+  }, [isAuthenticated]);
+
+  // --- HANDLERS ---
+
   const handleLogin = () => {
     if (password === 'nsg2026') { 
       setIsAuthenticated(true);
     } else {
       alert('Wrong password');
+    }
+  };
+
+  const saveMusicSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMusicLoading(true);
+    
+    try {
+      await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ youtubeAudioUrl: musicUrl }),
+      });
+      alert('✅ Music Link Updated!');
+    } catch (error) {
+      alert('Error updating music settings');
+    } finally {
+      setMusicLoading(false);
     }
   };
 
@@ -98,6 +136,7 @@ export default function AdminDashboard() {
       setProductForm({ name: '', price: 0, printfulVariantId: 0, description: '', image: '' });
     } catch (err: any) {
       console.error("Full Error:", err);
+      // @ts-ignore
       alert(`Error adding product: ${err.response?.data?.error || err.message}`);
     }
   };
@@ -110,6 +149,7 @@ export default function AdminDashboard() {
       setPodcastForm({ title: '', description: '', audioUrl: '', duration: '' });
     } catch (err: any) {
       console.error(err);
+      // @ts-ignore
       alert(`Error uploading episode: ${err.response?.data?.error || err.message}`);
     }
   };
@@ -122,6 +162,7 @@ export default function AdminDashboard() {
       setTrendingForm({ artist: '', songTitle: '', link: '' });
     } catch (err: any) {
       console.error(err);
+      // @ts-ignore
       alert(`Error adding song: ${err.response?.data?.error || err.message}`);
     }
   };
@@ -146,16 +187,20 @@ export default function AdminDashboard() {
 
   // --- MAIN DASHBOARD ---
   return (
-    <div className="max-w-4xl mx-auto pb-20">
+    <div className="max-w-4xl mx-auto pb-20 pt-10 px-4">
       <h1 className="text-3xl font-bold mb-6">Admin <span className="text-nsg-red">Dashboard</span></h1>
       
       {/* TABS Navigation */}
-      <div className="flex gap-4 mb-8 overflow-x-auto pb-2">
-        {['blog', 'product', 'podcast', 'trending'].map((tab) => (
+      <div className="flex gap-4 mb-8 overflow-x-auto pb-2 border-b border-gray-800">
+        {['blog', 'product', 'podcast', 'trending', 'music'].map((tab) => (
           <button 
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`px-4 py-2 rounded font-bold capitalize whitespace-nowrap ${activeTab === tab ? 'bg-white text-black' : 'bg-nsg-gray text-gray-400'}`}
+            className={`px-4 py-2 rounded-t-lg font-bold capitalize whitespace-nowrap transition-colors
+              ${activeTab === tab 
+                ? 'bg-nsg-red text-white' 
+                : 'bg-transparent text-gray-400 hover:text-white hover:bg-gray-900'
+              }`}
           >
             {tab}
           </button>
@@ -275,7 +320,7 @@ export default function AdminDashboard() {
         </form>
       )}
 
-      {/* --- 4. TRENDING MUSIC FORM (UPDATED) --- */}
+      {/* --- 4. TRENDING MUSIC FORM --- */}
       {activeTab === 'trending' && (
         <form onSubmit={submitTrending} className="bg-nsg-gray p-6 rounded space-y-4 border border-gray-800">
           <h2 className="text-xl font-bold mb-4">Add Trending Song/Video</h2>
@@ -309,6 +354,32 @@ export default function AdminDashboard() {
             FEATURE
           </button>
         </form>
+      )}
+
+      {/* --- 5. MUSIC SETTINGS FORM (NEW TAB) --- */}
+      {activeTab === 'music' && (
+        <div className="bg-nsg-gray p-6 rounded-lg border border-gray-800 mb-8">
+          <h2 className="text-2xl font-bold mb-4">🎵 Background Music</h2>
+          <p className="text-gray-400 mb-4 text-sm">
+            Set the background music for the entire site. Use a single video or a playlist link.
+          </p>
+          <form onSubmit={saveMusicSettings} className="flex flex-col gap-4">
+            <input 
+              type="text" 
+              value={musicUrl}
+              onChange={(e) => setMusicUrl(e.target.value)}
+              className="w-full p-3 bg-black border border-gray-700 rounded text-white focus:border-nsg-red focus:outline-none"
+              placeholder="Paste YouTube Link or Playlist..."
+            />
+            <button 
+              type="submit"
+              disabled={musicLoading}
+              className="bg-white text-black font-bold px-6 py-3 rounded hover:bg-gray-200 transition"
+            >
+              {musicLoading ? 'Saving...' : 'Save Music Settings'}
+            </button>
+          </form>
+        </div>
       )}
 
     </div>

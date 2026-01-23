@@ -1,36 +1,53 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react'; // Added useEffect
 import dynamic from 'next/dynamic';
 import { SITE_CONFIG } from '@/lib/config';
 
-// Safe Import for ReactPlayer
+// Safe Import
 const ReactPlayer = dynamic(() => import('react-player'), { ssr: false });
 
 export default function FooterPlayer() {
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [isReady, setIsReady] = useState(false);
+  const [musicUrl, setMusicUrl] = useState(null);
 
   const toggleMute = () => setMuted(!muted);
+
+  // 1. Try to fetch from Database first, fallback to Config file
+  useEffect(() => {
+    fetch('/api/settings')
+      .then(res => res.json())
+      .then(data => {
+        if (data && data.youtubeAudioUrl) {
+          setMusicUrl(data.youtubeAudioUrl);
+        } else {
+          setMusicUrl(SITE_CONFIG.youtubeAudioUrl);
+        }
+      })
+      .catch(() => setMusicUrl(SITE_CONFIG.youtubeAudioUrl));
+  }, []);
+
+  if (!musicUrl) return null;
 
   return (
     <div className="fixed bottom-4 right-4 z-50 flex flex-col items-center gap-2">
       
-      {/* --- HIDDEN PLAYER (Keeps the Playlist Running) --- */}
-      <div className="hidden">
+      {/* --- THE FIX: DON'T USE 'hidden' --- */}
+      {/* We use opacity-0 to make it invisible, but it's still 'there' so YouTube loads */}
+      <div className="fixed bottom-0 right-0 opacity-0 pointer-events-none w-1 h-1 overflow-hidden">
         <ReactPlayer
-          url={SITE_CONFIG.youtubeAudioUrl}
+          url={musicUrl}
           playing={playing}
           muted={muted}
-          width="0"
-          height="0"
+          width="100%" 
+          height="100%"
           volume={1.0}
           onReady={() => setIsReady(true)}
-          
-          // IMPORTANT: loop must be FALSE for playlists to advance to the next song
+          onError={(e) => console.error("Player Error:", e)}
+          // Set loop to false for Playlists so it goes to the next song
           loop={false} 
-          
           controls={false}
         />
       </div>
