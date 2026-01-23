@@ -43,7 +43,7 @@ export default function FooterPlayer() {
           YouTube thinks: "This is a full screen video, I must play audio!"
           CSS: fixed, full width/height, behind everything (z-[-1]), transparent (opacity-0)
       */}
-      <div className="fixed inset-0 z-[-1] opacity-0 pointer-events-none overflow-hidden">
+      <div className="fixed inset-0 z-[100] opacity-100 pointer-events-auto bg-black">
         <ReactPlayer
           url={musicUrl}
           playing={playing}
