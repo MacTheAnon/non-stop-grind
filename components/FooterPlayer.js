@@ -31,31 +31,33 @@ export default function FooterPlayer() {
 
   if (!musicUrl) return null;
 
-  return (
+ return (
     <div className="fixed bottom-4 right-4 z-50 flex flex-col items-center gap-2">
       
-      {/* --- THE FIX: DON'T USE 'hidden' --- */}
-      {/* We use opacity-0 to make it invisible, but it's still 'there' so YouTube loads */}
-      <div className="fixed bottom-0 right-0 opacity-0 pointer-events-none w-1 h-1 overflow-hidden">
+      {/* --- THE FIX --- */}
+      {/* 1. 'fixed top-0' keeps it in the document flow 
+         2. 'left-[-9999px]' pushes it far off the screen so it's invisible
+         3. We DO NOT reduce the width/height, so YouTube loads it happily
+      */}
+      <div className="fixed top-0 left-[-9999px]">
         <ReactPlayer
           url={musicUrl}
           playing={playing}
           muted={muted}
-          width="100%" 
-          height="100%"
+          // YouTube likes these dimensions better than 0x0
+          width="200px" 
+          height="200px"
           volume={1.0}
           onReady={() => setIsReady(true)}
           onError={(e) => console.error("Player Error:", e)}
-          // Set loop to false for Playlists so it goes to the next song
           loop={false} 
           controls={false}
         />
       </div>
 
-      {/* --- CONTROLS CONTAINER --- */}
+      {/* --- CONTROLS CONTAINER (Keep this exactly the same) --- */}
       <div className="flex items-center gap-2 bg-black/90 backdrop-blur-md p-3 rounded-full border border-gray-800 shadow-lg">
         
-        {/* MUTE TOGGLE */}
         <button
           onClick={toggleMute}
           className="w-8 h-8 rounded-full flex items-center justify-center bg-gray-800 text-gray-400 hover:text-white transition"
@@ -64,7 +66,6 @@ export default function FooterPlayer() {
           {muted ? "🔇" : "🔊"}
         </button>
 
-        {/* PLAY BUTTON */}
         <button 
           onClick={() => setPlaying(true)}
           disabled={playing} 
@@ -79,7 +80,6 @@ export default function FooterPlayer() {
           ▶
         </button>
 
-        {/* PAUSE BUTTON */}
         <button 
           onClick={() => setPlaying(false)}
           disabled={!playing}
@@ -94,7 +94,6 @@ export default function FooterPlayer() {
           ⏸
         </button>
       </div>
-
     </div>
   );
 }
