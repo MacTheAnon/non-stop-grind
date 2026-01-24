@@ -2,6 +2,12 @@ import dbConnect from '../../../lib/dbConnect';
 import Episode from '../../../models/Episode';
 import { NextResponse } from 'next/server';
 
+export async function GET() {
+  await dbConnect();
+  const episodes = await Episode.find({}).sort({ createdAt: -1 });
+  return NextResponse.json({ success: true, data: episodes });
+}
+
 export async function POST(req) {
   await dbConnect();
   try {
@@ -13,8 +19,11 @@ export async function POST(req) {
   }
 }
 
-export async function GET() {
+// --- THIS WAS MISSING ---
+export async function DELETE(req) {
   await dbConnect();
-  const episodes = await Episode.find({}).sort({ createdAt: -1 });
-  return NextResponse.json({ success: true, data: episodes });
+  const { searchParams } = new URL(req.url);
+  const id = searchParams.get('id');
+  await Episode.findByIdAndDelete(id);
+  return NextResponse.json({ success: true });
 }
