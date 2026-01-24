@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import CommentSection from '../../../components/CommentSection'; 
 
 interface BlogPost {
@@ -15,8 +15,8 @@ interface BlogPost {
 }
 
 export default function SinglePostPage() {
-  // FIX: We explicitly tell TypeScript that "slug" is a string
   const params = useParams<{ slug: string }>();
+  const router = useRouter();
   const slug = params?.slug; 
 
   const [post, setPost] = useState<BlogPost | null>(null);
@@ -36,40 +36,58 @@ export default function SinglePostPage() {
     }
   }, [slug]);
 
-  if (loading) return <div className="p-10 text-gray-500">Loading article...</div>;
-  if (!post) return <div className="p-10 text-nsg-red">Article not found.</div>;
+  if (loading) return <div className="min-h-[50vh] flex items-center justify-center text-gray-500 font-mono text-sm animate-pulse">LOADING CONTENT...</div>;
+  if (!post) return <div className="min-h-[50vh] flex items-center justify-center text-nsg-red font-bold">404 - Article Not Found</div>;
 
   return (
-    <div className="max-w-3xl mx-auto py-10">
-      <span className="text-nsg-red font-bold tracking-widest uppercase text-sm">
-        {post.category}
-      </span>
+    <article className="max-w-4xl mx-auto pt-4 md:pt-10">
+      
+      {/* NAV BACK */}
+      <button 
+        onClick={() => router.back()} 
+        className="text-gray-500 hover:text-white text-xs font-bold tracking-widest uppercase mb-8 flex items-center gap-2 transition"
+      >
+        ← Back to Feed
+      </button>
 
-      <h1 className="text-4xl md:text-5xl font-black mt-2 mb-6 leading-tight">
-        {post.title}
-      </h1>
-
-      <div className="flex items-center text-gray-500 text-sm mb-8 border-b border-gray-800 pb-8">
-        <span>{new Date(post.createdAt).toLocaleDateString()}</span>
-        <span className="mx-2">•</span>
-        <span>By KGMAC</span>
+      {/* HEADER SECTION */}
+      <div className="text-center max-w-3xl mx-auto mb-10">
+        <span className="inline-block px-3 py-1 bg-gray-800 text-nsg-red border border-gray-700 text-[10px] font-bold tracking-widest uppercase rounded-full mb-4">
+          {post.category || 'Editorial'}
+        </span>
+        <h1 className="text-3xl md:text-5xl lg:text-6xl font-black leading-tight mb-6">
+          {post.title}
+        </h1>
+        <div className="flex justify-center items-center gap-4 text-xs md:text-sm text-gray-400 font-mono border-t border-b border-gray-800 py-4">
+          <span>By KGMAC</span>
+          <span>•</span>
+          <span>{new Date(post.createdAt).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
+        </div>
       </div>
 
+      {/* COVER IMAGE */}
       {post.coverImage && (
-        <img 
-          src={post.coverImage} 
-          alt={post.title} 
-          className="w-full h-auto rounded-lg mb-8"
-        />
+        <div className="relative w-full aspect-video rounded-2xl overflow-hidden mb-12 border border-gray-800 shadow-2xl">
+          <img 
+            src={post.coverImage} 
+            alt={post.title} 
+            className="w-full h-full object-cover"
+          />
+        </div>
       )}
 
-      <div className="prose prose-invert prose-lg max-w-none text-gray-300">
+      {/* ARTICLE CONTENT */}
+      {/* prose-lg increases font size, prose-invert makes it look good on dark mode */}
+      <div className="prose prose-invert prose-lg md:prose-xl max-w-2xl mx-auto text-gray-300 leading-relaxed">
         <p className="whitespace-pre-wrap">{post.content}</p>
       </div>
 
-      <div className="mt-16">
+      {/* FOOTER AREA */}
+      <div className="max-w-2xl mx-auto mt-16 pt-10 border-t border-gray-800">
+        <h3 className="text-xl font-bold mb-6">Discussion</h3>
         <CommentSection postId={post._id} />
       </div>
-    </div>
+
+    </article>
   );
 }

@@ -2,16 +2,16 @@
 
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import Link from 'next/link'; // Import is at the top where it belongs
+import Link from 'next/link';
 
-// Define a type for our posts
 interface BlogPost {
   _id: string;
   title: string;
   content: string;
   category: string;
-  slug: string; // Added slug to interface
+  slug: string;
   createdAt: string;
+  coverImage?: string; // Added optional image for professional look
 }
 
 export default function Blog() {
@@ -27,37 +27,101 @@ export default function Blog() {
       .catch(() => setLoading(false));
   }, []);
 
-  return (
-    <div>
-      <h1 className="text-4xl font-bold mb-8">Hip Hop <span className="text-nsg-red">Editorials</span></h1>
-      
-      {loading && <p className="text-gray-500">Loading articles...</p>}
+  // Separate the first post (Hero) from the rest
+  const heroPost = posts[0];
+  const gridPosts = posts.slice(1);
 
-      <div className="grid gap-6">
-        {posts.length === 0 && !loading ? (
-           <div className="p-6 border border-nsg-gray rounded bg-nsg-gray/50">
-             <h2 className="text-xl font-bold">No articles yet.</h2>
-             <p className="text-gray-400">Check back soon for the latest takes.</p>
-           </div>
-        ) : (
-          posts.map((post) => (
-            /* WRAP THE CARD IN THE LINK COMPONENT */
-            <Link href={`/blog/${post.slug}`} key={post._id}>
-              <div className="bg-nsg-gray p-8 rounded-lg border border-transparent hover:border-nsg-red transition group cursor-pointer">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <span className="text-xs font-bold text-nsg-red uppercase tracking-widest">{post.category || 'News'}</span>
-                    <h2 className="text-2xl font-bold mt-2 group-hover:text-nsg-red transition">{post.title}</h2>
-                    <p className="text-gray-400 mt-2 line-clamp-2">{post.content}</p>
-                  </div>
-                  <span className="text-xs text-gray-500 whitespace-nowrap ml-4">
-                    {new Date(post.createdAt).toLocaleDateString()}
-                  </span>
-                </div>
+  return (
+    <div className="space-y-12">
+      {/* HEADER */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-gray-800 pb-6">
+        <div>
+          <h1 className="text-4xl md:text-6xl font-black uppercase tracking-tighter">
+            The <span className="text-nsg-red">Wire</span>
+          </h1>
+          <p className="text-gray-400 mt-2 text-sm md:text-base max-w-md">
+            Daily culture, music reviews, and industry editorials from Non Stop Grind.
+          </p>
+        </div>
+      </div>
+      
+      {loading && <div className="text-center py-20 text-gray-500 animate-pulse">Loading the latest...</div>}
+
+      {!loading && posts.length === 0 && (
+         <div className="p-10 border border-gray-800 rounded-xl bg-gray-900/50 text-center">
+           <h2 className="text-xl font-bold">No articles yet.</h2>
+           <p className="text-gray-400">The editorial team is cooking. Check back soon.</p>
+         </div>
+      )}
+
+      {/* HERO POST (Latest Article) */}
+      {!loading && heroPost && (
+        <Link href={`/blog/${heroPost.slug}`} className="group block relative aspect-[4/3] md:aspect-[21/9] overflow-hidden rounded-2xl border border-gray-800">
+          {/* Background Image or Gradient Fallback */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent z-10" />
+          {heroPost.coverImage ? (
+            <img 
+              src={heroPost.coverImage} 
+              alt={heroPost.title} 
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+          ) : (
+            <div className="absolute inset-0 bg-gray-900" />
+          )}
+          
+          <div className="absolute bottom-0 left-0 z-20 p-6 md:p-10 w-full md:max-w-3xl">
+            <span className="inline-block px-3 py-1 bg-nsg-red text-white text-[10px] font-bold tracking-widest uppercase rounded mb-3">
+              {heroPost.category || 'Featured'}
+            </span>
+            <h2 className="text-3xl md:text-5xl font-black leading-tight group-hover:text-gray-200 transition">
+              {heroPost.title}
+            </h2>
+            <p className="text-gray-300 mt-3 line-clamp-2 md:text-lg">
+              {heroPost.content}
+            </p>
+            <div className="mt-4 text-xs text-gray-400 font-mono">
+              {new Date(heroPost.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
+            </div>
+          </div>
+        </Link>
+      )}
+
+      {/* STANDARD GRID (Remaining Posts) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10">
+        {gridPosts.map((post) => (
+          <Link href={`/blog/${post.slug}`} key={post._id} className="group flex flex-col h-full">
+            {/* Image Thumbnail */}
+            <div className="relative aspect-video overflow-hidden rounded-xl border border-gray-800 bg-gray-900 mb-4">
+              {post.coverImage && (
+                <img 
+                  src={post.coverImage} 
+                  alt={post.title} 
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
+                />
+              )}
+            </div>
+
+            {/* Content */}
+            <div className="flex flex-col flex-grow">
+              <div className="flex justify-between items-center mb-2">
+                <span className="text-xs font-bold text-nsg-red uppercase tracking-widest">
+                  {post.category || 'News'}
+                </span>
+                <span className="text-[10px] text-gray-500 font-mono">
+                  {new Date(post.createdAt).toLocaleDateString()}
+                </span>
               </div>
-            </Link>
-          ))
-        )}
+              
+              <h3 className="text-xl font-bold leading-snug mb-2 group-hover:text-nsg-red transition">
+                {post.title}
+              </h3>
+              
+              <p className="text-sm text-gray-400 line-clamp-3 leading-relaxed">
+                {post.content}
+              </p>
+            </div>
+          </Link>
+        ))}
       </div>
     </div>
   );
