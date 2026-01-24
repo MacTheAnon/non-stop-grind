@@ -2,21 +2,27 @@
 
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-// IMPORT THE TYPED BUTTON FROM UTILS
 import { UploadButton } from "../utils/uploadthing"; 
 
 export default function AdminDashboard() {
+  // --- AUTHENTICATION STATE ---
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [password, setPassword] = useState('');
   
-  // Tab State - Added 'music' to the default list
+  // --- TAB STATE ---
   const [activeTab, setActiveTab] = useState('blog'); 
 
-  // --- NEW: MUSIC SETTINGS STATE ---
-  const [musicUrl, setMusicUrl] = useState('');
-  const [musicLoading, setMusicLoading] = useState(false);
+  // --- LIVE STUDIO STATE ---
+  const [isLive, setIsLive] = useState(false);
+  const [liveUrl, setLiveUrl] = useState('');
+  const [liveTitle, setLiveTitle] = useState('');
 
-  // --- FORM STATES ---
+  // --- MUSIC PLAYLIST STATE ---
+  const [musicCatalog, setMusicCatalog] = useState<any[]>([]);
+  const [newTrackName, setNewTrackName] = useState('');
+  const [newTrackUrl, setNewTrackUrl] = useState('');
+
+  // --- BLOG FORM STATE ---
   const [blogForm, setBlogForm] = useState({ 
     title: '', 
     content: '', 
@@ -24,6 +30,7 @@ export default function AdminDashboard() {
     slug: '' 
   });
   
+  // --- PRODUCT FORM STATE ---
   const [productForm, setProductForm] = useState({ 
     name: '', 
     price: 0, 
@@ -32,6 +39,7 @@ export default function AdminDashboard() {
     image: '' 
   });
 
+  // --- PODCAST FORM STATE ---
   const [podcastForm, setPodcastForm] = useState({ 
     title: '', 
     description: '', 
@@ -39,57 +47,121 @@ export default function AdminDashboard() {
     duration: '' 
   });
 
+  // --- TRENDING FORM STATE ---
   const [trendingForm, setTrendingForm] = useState({ 
     artist: '', 
     songTitle: '', 
     link: '' 
   });
 
-  // --- USE EFFECT: Fetch Music Settings on Load ---
+  // --- INITIAL DATA FETCH ---
   useEffect(() => {
-    // Only fetch if authenticated (optional, but good practice)
     if (isAuthenticated) {
-      fetch('/api/settings')
-        .then(res => res.json())
-        .then(data => {
-          if (data && data.youtubeAudioUrl) {
-            setMusicUrl(data.youtubeAudioUrl);
-          }
-        })
-        .catch(err => console.error("Failed to fetch settings:", err));
+      refreshData();
     }
   }, [isAuthenticated]);
 
-  // --- HANDLERS ---
+  const refreshData = () => {
+    refreshMusicData();
+    refreshLiveData();
+  };
+
+  const refreshMusicData = () => {
+    fetch('/api/music')
+      .then(res => res.json())
+      .then(data => {
+        if(Array.isArray(data)) {
+          setMusicCatalog(data);
+        }
+      })
+      .catch(err => console.error("Failed catalog fetch", err));
+  };
+
+  const refreshLiveData = () => {
+    fetch('/api/live')
+      .then(res => res.json())
+      .then(data => {
+        setIsLive(data.isLive);
+        setLiveUrl(data.videoUrl || '');
+        setLiveTitle(data.title || '');
+      })
+      .catch(err => console.error("Failed live fetch", err));
+  };
 
   const handleLogin = () => {
-    if (password === 'nsg2026') { 
+    if (password === 'nsg2026') {
       setIsAuthenticated(true);
     } else {
       alert('Wrong password');
     }
   };
 
-  const saveMusicSettings = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setMusicLoading(true);
-    
+  // --- LIVE STUDIO HANDLERS ---
+  const toggleLiveStatus = async (goLive: boolean) => {
     try {
-      await fetch('/api/settings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ youtubeAudioUrl: musicUrl }),
+      await axios.post('/api/live', { 
+        isLive: goLive, 
+        videoUrl: liveUrl,
+        title: liveTitle || "Live Podcast"
       });
-      alert('✅ Music Link Updated!');
+      setIsLive(goLive);
+      if (goLive) {
+        alert("🔴 YOU ARE NOW LIVE ON AIR! The site has switched to broadcast mode.");
+      } else {
+        alert("✅ Broadcast Ended. Site returned to normal music mode.");
+      }
     } catch (error) {
-      alert('Error updating music settings');
-    } finally {
-      setMusicLoading(false);
+      alert("Error updating live status");
     }
   };
 
-  // --- HELPER: CUSTOM UPLOAD BUTTON ---
-  const NSGUploadBtn = ({ endpoint, onUploadComplete }: { endpoint: "imageUploader" | "audioUploader", onUploadComplete: (url: string) => void }) => (
+  // --- MUSIC HANDLERS (Auto-Save Logic) ---
+  const onSongUploadComplete = async (url: string) => {
+    setNewTrackUrl(url);
+    
+    // If name is entered, auto-save immediately
+    if (newTrackName) {
+      try {
+        await axios.post('/api/music', { name: newTrackName, url: url });
+        alert("✅ Track Uploaded & Added to Playlist!");
+        setNewTrackName('');
+        setNewTrackUrl('');
+        refreshMusicData(); 
+      } catch (e) { 
+        alert("Error saving song to database"); 
+      }
+    } else {
+      // If no name, prompt user to add it manually
+      alert("⚠️ File uploaded! Now please click 'Add to Playlist' to save it.");
+    }
+  };
+
+  const handleAddToPlaylist = async () => {
+    if (!newTrackName || !newTrackUrl) return alert("Please upload a file and give it a name.");
+    
+    try {
+      await axios.post('/api/music', { name: newTrackName, url: newTrackUrl });
+      alert("✅ Track added manually!");
+      setNewTrackName('');
+      setNewTrackUrl('');
+      refreshMusicData(); 
+    } catch (error) {
+      alert("Error saving track");
+    }
+  };
+
+  const handleDeleteTrack = async (id: string) => {
+    if(!confirm("Remove this song from the playlist?")) return;
+    try {
+      await axios.delete(`/api/music?id=${id}`);
+      refreshMusicData();
+    } catch (error) {
+      alert("Error deleting track");
+    }
+  };
+
+  // --- HELPER COMPONENT: Upload Button ---
+  const NSGUploadBtn = ({ endpoint, onUploadComplete }: any) => (
     <div className="bg-black border border-gray-700 p-4 rounded flex justify-between items-center my-2">
       <span className="text-gray-400 text-sm">Upload File:</span>
       <div className="z-10">
@@ -98,7 +170,6 @@ export default function AdminDashboard() {
           onClientUploadComplete={(res) => {
             if (res && res[0]) {
               onUploadComplete(res[0].url);
-              alert("Upload Successful!");
             }
           }}
           onUploadError={(error: Error) => {
@@ -113,8 +184,7 @@ export default function AdminDashboard() {
     </div>
   );
 
-  // --- SUBMIT HANDLERS ---
-
+  // --- FORM SUBMIT HANDLERS ---
   const submitBlog = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -167,7 +237,7 @@ export default function AdminDashboard() {
     }
   };
 
-  // --- LOGIN SCREEN ---
+  // --- RENDER LOGIN SCREEN ---
   if (!isAuthenticated) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
@@ -185,29 +255,156 @@ export default function AdminDashboard() {
     );
   }
 
-  // --- MAIN DASHBOARD ---
+  // --- RENDER DASHBOARD ---
   return (
     <div className="max-w-4xl mx-auto pb-20 pt-10 px-4">
       <h1 className="text-3xl font-bold mb-6">Admin <span className="text-nsg-red">Dashboard</span></h1>
       
-      {/* TABS Navigation */}
+      {/* TABS NAVIGATION */}
       <div className="flex gap-4 mb-8 overflow-x-auto pb-2 border-b border-gray-800">
+        {/* LIVE TAB (Highlight Red) */}
+        <button 
+          onClick={() => setActiveTab('live')} 
+          className={`px-4 py-2 rounded-t-lg font-bold ${activeTab === 'live' ? 'bg-red-600 text-white animate-pulse' : 'text-gray-400'}`}
+        >
+          🔴 LIVE STUDIO
+        </button>
+        
+        {/* STANDARD TABS */}
         {['blog', 'product', 'podcast', 'trending', 'music'].map((tab) => (
           <button 
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`px-4 py-2 rounded-t-lg font-bold capitalize whitespace-nowrap transition-colors
-              ${activeTab === tab 
-                ? 'bg-nsg-red text-white' 
-                : 'bg-transparent text-gray-400 hover:text-white hover:bg-gray-900'
-              }`}
+            className={`px-4 py-2 rounded-t-lg font-bold capitalize ${activeTab === tab ? 'bg-nsg-red text-white' : 'text-gray-400 hover:text-white'}`}
           >
             {tab}
           </button>
         ))}
       </div>
 
-      {/* --- 1. BLOG FORM --- */}
+      {/* ==========================
+          TAB 1: LIVE STUDIO
+         ========================== */}
+      {activeTab === 'live' && (
+        <div className="bg-nsg-gray p-8 rounded-lg border border-red-900 shadow-[0_0_20px_rgba(255,0,0,0.2)]">
+          <h2 className="text-3xl font-bold mb-6 text-white flex items-center gap-2">
+            🔴 Live Broadcast Control
+          </h2>
+          
+          <div className="space-y-6">
+             {/* Inputs */}
+             <div>
+               <label className="text-gray-400 text-sm">Broadcast Title</label>
+               <input 
+                 className="w-full bg-black border border-gray-700 p-3 rounded text-white mt-1" 
+                 placeholder="e.g. Friday Night Freestyle Session" 
+                 value={liveTitle} 
+                 onChange={e => setLiveTitle(e.target.value)} 
+               />
+             </div>
+             <div>
+               <label className="text-gray-400 text-sm">YouTube Live Link</label>
+               <input 
+                 className="w-full bg-black border border-gray-700 p-3 rounded text-white mt-1" 
+                 placeholder="Paste YouTube URL here..." 
+                 value={liveUrl} 
+                 onChange={e => setLiveUrl(e.target.value)} 
+               />
+             </div>
+
+             {/* Toggle Button */}
+             <div className="pt-4 border-t border-gray-700">
+               {!isLive ? (
+                 <button 
+                   onClick={() => toggleLiveStatus(true)}
+                   className="w-full py-6 bg-green-600 hover:bg-green-500 text-white font-black text-2xl rounded shadow-lg transition transform hover:scale-105"
+                 >
+                   GO LIVE 📡
+                 </button>
+               ) : (
+                 <div className="text-center space-y-4">
+                   <div className="bg-red-600 text-white font-bold py-2 px-4 inline-block rounded animate-pulse">
+                     ● CURRENTLY ON AIR
+                   </div>
+                   <button 
+                     onClick={() => toggleLiveStatus(false)}
+                     className="w-full py-4 bg-gray-800 hover:bg-gray-700 text-white font-bold text-xl rounded border border-gray-600"
+                   >
+                     End Broadcast ⏹
+                   </button>
+                 </div>
+               )}
+             </div>
+             
+             <p className="text-center text-xs text-gray-500 mt-4">
+               When you click "GO LIVE", a video player will automatically appear on the website homepage and the background music will pause.
+             </p>
+          </div>
+        </div>
+      )}
+
+      {/* ==========================
+          TAB 2: MUSIC PLAYLIST
+         ========================== */}
+      {activeTab === 'music' && (
+        <div className="space-y-8">
+          
+          {/* Upload Section */}
+          <div className="bg-nsg-gray p-6 rounded-lg border border-gray-800">
+            <h2 className="text-2xl font-bold mb-4">📤 Upload to Radio</h2>
+            <div className="space-y-4">
+              <label className="text-sm text-gray-400">Step 1: Enter Track Name</label>
+              <input 
+                className="w-full bg-black border border-gray-700 p-3 rounded text-white" 
+                placeholder="e.g. Pooh Shiesty - FDO" 
+                value={newTrackName}
+                onChange={e => setNewTrackName(e.target.value)}
+              />
+              
+              <label className="text-sm text-gray-400 mt-4 block">Step 2: Upload MP3</label>
+              <NSGUploadBtn 
+                endpoint="audioUploader" 
+                onUploadComplete={onSongUploadComplete} 
+              />
+              
+              {newTrackUrl && <p className="text-green-500 text-sm">✅ File Ready: {newTrackUrl}</p>}
+              
+              <button 
+                onClick={handleAddToPlaylist}
+                className="bg-white text-black font-bold px-6 py-2 rounded hover:bg-gray-200 w-full mt-4"
+              >
+                Add to Playlist (Manual Save)
+              </button>
+            </div>
+          </div>
+
+          {/* Playlist List */}
+          <div className="bg-nsg-gray p-6 rounded-lg border border-gray-800">
+            <h2 className="text-2xl font-bold mb-4">🎵 Playlist ({musicCatalog.length} songs)</h2>
+            <div className="space-y-2">
+              {musicCatalog.map((track) => (
+                <div key={track._id} className="flex justify-between items-center p-3 rounded border border-gray-700 bg-black">
+                  <div>
+                    <h3 className="font-bold text-white">{track.name}</h3>
+                    <p className="text-xs text-gray-500">Uploaded: {new Date(track.uploadedAt).toLocaleDateString()}</p>
+                  </div>
+                  <button 
+                    onClick={() => handleDeleteTrack(track._id)}
+                    className="px-3 py-1 bg-red-900 text-white text-xs rounded hover:bg-red-700"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+              {musicCatalog.length === 0 && <p className="text-gray-500">No tracks uploaded yet.</p>}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==========================
+          TAB 3: BLOG POSTS
+         ========================== */}
       {activeTab === 'blog' && (
         <form onSubmit={submitBlog} className="bg-nsg-gray p-6 rounded space-y-4 border border-gray-800">
           <h2 className="text-xl font-bold mb-4">Write Article</h2>
@@ -242,7 +439,9 @@ export default function AdminDashboard() {
         </form>
       )}
 
-      {/* --- 2. PRODUCT FORM --- */}
+      {/* ==========================
+          TAB 4: SHOP PRODUCTS
+         ========================== */}
       {activeTab === 'product' && (
         <form onSubmit={submitProduct} className="bg-nsg-gray p-6 rounded space-y-4 border border-gray-800">
           <h2 className="text-xl font-bold mb-4">Add Merch</h2>
@@ -268,7 +467,7 @@ export default function AdminDashboard() {
           
           <NSGUploadBtn 
             endpoint="imageUploader" 
-            onUploadComplete={(url) => setProductForm({...productForm, image: url})} 
+            onUploadComplete={(url: any) => setProductForm({...productForm, image: url})} 
           />
           {productForm.image && <p className="text-green-500 text-sm">✅ Image Uploaded!</p>}
 
@@ -285,7 +484,9 @@ export default function AdminDashboard() {
         </form>
       )}
 
-      {/* --- 3. PODCAST FORM --- */}
+      {/* ==========================
+          TAB 5: PODCAST
+         ========================== */}
       {activeTab === 'podcast' && (
         <form onSubmit={submitPodcast} className="bg-nsg-gray p-6 rounded space-y-4 border border-gray-800">
           <h2 className="text-xl font-bold mb-4">Upload Podcast Episode</h2>
@@ -304,7 +505,7 @@ export default function AdminDashboard() {
           
           <NSGUploadBtn 
             endpoint="audioUploader" 
-            onUploadComplete={(url) => setPodcastForm({...podcastForm, audioUrl: url})} 
+            onUploadComplete={(url: any) => setPodcastForm({...podcastForm, audioUrl: url})} 
           />
           {podcastForm.audioUrl && <p className="text-blue-500 text-sm">✅ Audio File Ready!</p>}
 
@@ -320,7 +521,9 @@ export default function AdminDashboard() {
         </form>
       )}
 
-      {/* --- 4. TRENDING MUSIC FORM --- */}
+      {/* ==========================
+          TAB 6: TRENDING
+         ========================== */}
       {activeTab === 'trending' && (
         <form onSubmit={submitTrending} className="bg-nsg-gray p-6 rounded space-y-4 border border-gray-800">
           <h2 className="text-xl font-bold mb-4">Add Trending Song/Video</h2>
@@ -355,33 +558,6 @@ export default function AdminDashboard() {
           </button>
         </form>
       )}
-
-      {/* --- 5. MUSIC SETTINGS FORM (NEW TAB) --- */}
-      {activeTab === 'music' && (
-        <div className="bg-nsg-gray p-6 rounded-lg border border-gray-800 mb-8">
-          <h2 className="text-2xl font-bold mb-4">🎵 Background Music</h2>
-          <p className="text-gray-400 mb-4 text-sm">
-            Set the background music for the entire site. Use a single video or a playlist link.
-          </p>
-          <form onSubmit={saveMusicSettings} className="flex flex-col gap-4">
-            <input 
-              type="text" 
-              value={musicUrl}
-              onChange={(e) => setMusicUrl(e.target.value)}
-              className="w-full p-3 bg-black border border-gray-700 rounded text-white focus:border-nsg-red focus:outline-none"
-              placeholder="Paste YouTube Link or Playlist..."
-            />
-            <button 
-              type="submit"
-              disabled={musicLoading}
-              className="bg-white text-black font-bold px-6 py-3 rounded hover:bg-gray-200 transition"
-            >
-              {musicLoading ? 'Saving...' : 'Save Music Settings'}
-            </button>
-          </form>
-        </div>
-      )}
-
     </div>
   );
 }

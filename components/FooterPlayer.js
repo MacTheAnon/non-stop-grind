@@ -1,112 +1,147 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import dynamic from 'next/dynamic';
-import { SITE_CONFIG } from '@/lib/config';
-
-// Safe Import
-const ReactPlayer = dynamic(() => import('react-player'), { ssr: false });
+import { useState, useEffect, useRef, useCallback } from 'react';
 
 export default function FooterPlayer() {
+  // Reference to the hidden HTML Audio Element
+  const audioRef = useRef(null);
+  
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
-  const [isReady, setIsReady] = useState(false);
-  const [musicUrl, setMusicUrl] = useState(null);
+  const [playlist, setPlaylist] = useState([]);
+  const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
+  const [hasInteracted, setHasInteracted] = useState(false); // Track if user clicked Play
 
-  // DEBUG: Visual cue to see if it actually starts
-  const [debugStatus, setDebugStatus] = useState("Stopped");
-
-  const toggleMute = () => setMuted(!muted);
-
+  // 1. Fetch Playlist
   useEffect(() => {
-    // 1. Force Lofi Girl for this test (It is the most reliable stream)
-    setMusicUrl("https://www.youtube.com/watch?v=jfKfPfyJRdk");
-    
-    // If you want to use the database URL later, uncomment this:
-    /*
-    fetch('/api/settings')
+    fetch('/api/music')
       .then(res => res.json())
       .then(data => {
-        if (data && data.youtubeAudioUrl) setMusicUrl(data.youtubeAudioUrl);
-        else setMusicUrl(SITE_CONFIG.youtubeAudioUrl);
+        if (Array.isArray(data) && data.length > 0) {
+          const shuffled = [...data].sort(() => Math.random() - 0.5);
+          setPlaylist(shuffled);
+          setCurrentTrackIndex(0);
+          // We set playing=true, but browser might block it until user clicks.
+          // The audioRef logic below handles that gracefullly.
+          setPlaying(true); 
+        }
       })
-      .catch(() => setMusicUrl(SITE_CONFIG.youtubeAudioUrl));
-    */
+      .catch(err => console.error("Error loading playlist:", err));
   }, []);
 
-  if (!musicUrl) return null;
+  // 2. Handle Play/Pause Logic whenever 'playing' or 'currentTrackIndex' changes
+  useEffect(() => {
+    if (!audioRef.current) return;
+
+    if (playing) {
+      const playPromise = audioRef.current.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(error => {
+          console.log("Autoplay blocked by browser. User must click Play.", error);
+          // If blocked, we visually revert to "Paused" state
+          if (!hasInteracted) setPlaying(false);
+        });
+      }
+    } else {
+      audioRef.current.pause();
+    }
+  }, [playing, currentTrackIndex, hasInteracted]);
+
+  // 3. Handle Mute
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.muted = muted;
+    }
+  }, [muted]);
+
+  // 4. Shuffle Logic
+  const playNext = useCallback(() => {
+    if (playlist.length > 0) {
+      if (playlist.length === 1) {
+        if (audioRef.current) {
+            audioRef.current.currentTime = 0;
+            audioRef.current.play();
+        }
+        return;
+      }
+      
+      let nextIndex = Math.floor(Math.random() * playlist.length);
+      while (nextIndex === currentTrackIndex) {
+        nextIndex = Math.floor(Math.random() * playlist.length);
+      }
+      setCurrentTrackIndex(nextIndex);
+      setPlaying(true); // Ensure next song plays
+    }
+  }, [playlist, currentTrackIndex]);
+
+  // If no playlist, render nothing
+  if (playlist.length === 0) return null;
+
+  const currentUrl = playlist[currentTrackIndex]?.url;
+  const currentTitle = playlist[currentTrackIndex]?.name || "Unknown Track";
 
   return (
     <>
-      {/* --- THE GHOST PLAYER --- */}
-      {/* STRATEGY: We make the player occupy the ENTIRE screen background.
-          YouTube thinks: "This is a full screen video, I must play audio!"
-          CSS: fixed, full width/height, behind everything (z-[-1]), transparent (opacity-0)
-      */}
-      <div className="fixed inset-0 z-[100] opacity-100 pointer-events-auto bg-black">
-        <ReactPlayer
-          url={musicUrl}
-          playing={playing}
-          muted={muted}
-          // Full screen dimensions to bypass "hidden player" detection
-          width="100%" 
-          height="100%"
-          volume={1.0}
-          onReady={() => setIsReady(true)}
-          onStart={() => setDebugStatus("Playing (Audio Should Work)")}
-          onError={(e) => {
-             console.error("Player Error:", e);
-             setDebugStatus("ERROR: Check Console");
-          }}
-          loop={false} 
-        />
-      </div>
+      {/* --- NATIVE AUDIO ELEMENT (Hidden) --- */}
+      <audio
+        ref={audioRef}
+        src={currentUrl}
+        // No 'controls' attribute means it is invisible
+        onEnded={playNext}
+        onError={(e) => console.error("Audio Tag Error:", e)}
+        // Force volume to max
+        onLoadStart={(e) => { e.currentTarget.volume = 1.0; }}
+      />
 
-      {/* --- CONTROLS UI --- */}
-      <div className="fixed bottom-4 right-4 z-50 flex flex-col items-center gap-2">
+      {/* --- BOTTOM BAR CONTROLS --- */}
+      <div className="fixed bottom-0 left-0 w-full bg-black border-t border-gray-800 p-3 z-50 flex items-center justify-between shadow-[0_-5px_15px_rgba(0,0,0,0.5)]">
         
-        {/* DEBUG LABEL: Tells you what the player is doing internally */}
-        <div className="bg-black/80 text-white text-[10px] px-2 py-1 rounded border border-gray-700">
-           Status: {debugStatus}
+        {/* LEFT: INFO */}
+        <div className="flex flex-col pl-4 min-w-[120px]">
+            <span className="text-nsg-red font-bold text-[10px] tracking-widest uppercase mb-0.5">NOW PLAYING</span>
+            <span className="text-white text-sm font-medium truncate max-w-[200px] sm:max-w-xs">
+                {currentTitle}
+            </span>
         </div>
 
-        <div className="flex items-center gap-2 bg-black/90 backdrop-blur-md p-3 rounded-full border border-gray-800 shadow-lg">
-          <button
-            onClick={toggleMute}
-            className="w-8 h-8 rounded-full flex items-center justify-center bg-gray-800 text-gray-400 hover:text-white transition"
-            title={muted ? "Unmute" : "Mute"}
-          >
-            {muted ? "🔇" : "🔊"}
-          </button>
+        {/* CENTER: CONTROLS */}
+        <div className="flex items-center gap-6 absolute left-1/2 transform -translate-x-1/2">
+             {/* PAUSE */}
+            <button 
+                onClick={() => { setPlaying(false); setHasInteracted(true); }}
+                className={`text-xl transition hover:scale-110 ${!playing ? 'text-gray-600' : 'text-gray-300 hover:text-white'}`}
+            >
+                ⏸
+            </button>
 
-          <button 
-            onClick={() => setPlaying(true)}
-            disabled={playing} 
-            className={`
-              w-10 h-10 rounded-full flex items-center justify-center border border-gray-700 transition
-              ${playing 
-                ? 'bg-gray-900 text-green-500 shadow-[0_0_10px_rgba(0,255,0,0.5)] cursor-default' 
-                : 'bg-gray-800 text-white hover:scale-105'
-              }
-            `}
-          >
-            ▶
-          </button>
+            {/* PLAY */}
+            <button 
+                onClick={() => { setPlaying(true); setHasInteracted(true); }}
+                className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition hover:scale-105
+                ${playing ? 'border-gray-800 text-gray-800 bg-gray-900' : 'border-white text-white bg-white/10'}`}
+            >
+                ▶
+            </button>
 
-          <button 
-            onClick={() => setPlaying(false)}
-            disabled={!playing}
-            className={`
-              w-10 h-10 rounded-full flex items-center justify-center border border-gray-700 transition
-              ${!playing 
-                ? 'bg-gray-900 text-red-500 shadow-[0_0_10px_rgba(255,0,0,0.5)] cursor-default' 
-                : 'bg-gray-800 text-white hover:scale-105'
-              }
-            `}
-          >
-            ⏸
-          </button>
+            {/* SKIP */}
+            <button 
+                onClick={() => { playNext(); setHasInteracted(true); }}
+                className="text-xl text-white hover:text-nsg-red transition hover:scale-110"
+            >
+                ⏭
+            </button>
         </div>
+
+        {/* RIGHT: MUTE */}
+        <div className="pr-4">
+            <button 
+                onClick={() => setMuted(!muted)}
+                className="text-gray-400 hover:text-white transition"
+            >
+                {muted ? "🔇" : "🔊"}
+            </button>
+        </div>
+
       </div>
     </>
   );
