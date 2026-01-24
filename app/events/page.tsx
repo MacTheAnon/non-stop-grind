@@ -33,7 +33,7 @@ export default function EventsPage() {
       {/* HEADER */}
       <div className="text-center space-y-4">
         <h1 className="text-4xl md:text-6xl font-black uppercase tracking-tighter">
-          Upcoming <span className="text-nsg-red">Shows</span>
+          Upcoming <span className="text-primary">Shows</span>
         </h1>
         <p className="text-gray-400">Local Events, Pop-ups, and Concerts.</p>
       </div>
@@ -55,10 +55,10 @@ export default function EventsPage() {
           const day = dateObj.getDate();
           
           return (
-            <div key={event._id} className="group bg-black border border-gray-800 hover:border-nsg-red p-4 md:p-6 rounded-xl transition-all duration-300 flex flex-col md:flex-row gap-6 items-start md:items-center">
+            <div key={event._id} className="group bg-black border border-gray-800 hover:border-primary p-4 md:p-6 rounded-xl transition-all duration-300 flex flex-col md:flex-row gap-6 items-start md:items-center">
               
               {/* DATE BADGE */}
-              <div className="flex-shrink-0 bg-nsg-gray border border-gray-700 rounded-lg p-3 w-16 text-center group-hover:bg-nsg-red group-hover:border-nsg-red transition-colors">
+              <div className="flex-shrink-0 bg-secondary border border-gray-700 rounded-lg p-3 w-16 text-center group-hover:bg-primary group-hover:border-primary transition-colors">
                 <div className="text-xs font-bold uppercase tracking-widest text-gray-400 group-hover:text-white">{month}</div>
                 <div className="text-2xl font-black text-white">{day}</div>
               </div>

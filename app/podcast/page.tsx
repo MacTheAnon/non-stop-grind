@@ -13,14 +13,14 @@ export default async function PodcastPage() {
 
   return (
     <div className="max-w-4xl mx-auto py-10 px-4">
-      <h1 className="text-4xl font-bold mb-8">Podcast <span className="text-nsg-red">Episodes</span></h1>
+      <h1 className="text-4xl font-bold mb-8">Podcast <span className="text-primary">Episodes</span></h1>
       
       <div className="space-y-6">
         {episodes.length === 0 ? (
           <p className="text-gray-500">No episodes uploaded yet.</p>
         ) : (
           episodes.map((ep: any) => (
-            <div key={ep._id} className="bg-nsg-gray p-6 rounded-lg border border-gray-800">
+            <div key={ep._id} className="bg-secondary p-6 rounded-lg border border-gray-800">
               <div className="flex justify-between items-start mb-4">
                 <div>
                   <h2 className="text-2xl font-bold text-white">{ep.title}</h2>

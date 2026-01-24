@@ -33,11 +33,11 @@ export default function Shop() {
 
   return (
     <div>
-      <h1 className="text-4xl font-bold mb-8">Official <span className="text-nsg-red">Merch</span></h1>
+      <h1 className="text-4xl font-bold mb-8">Official <span className="text-primary">Merch</span></h1>
       
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {products.map((product) => (
-          <div key={product._id} className="bg-nsg-gray rounded-lg overflow-hidden border border-transparent hover:border-nsg-red transition">
+          <div key={product._id} className="bg-secondary rounded-lg overflow-hidden border border-transparent hover:border-primary transition">
             {/* Image Placeholder */}
             <div className="h-64 bg-gray-800 flex items-center justify-center">
               {product.image ? (
@@ -54,7 +54,7 @@ export default function Shop() {
                 <span className="text-2xl font-bold">${product.price / 100}</span>
                 <button 
                   onClick={() => handleBuy(product)}
-                  className="bg-white text-black px-4 py-2 font-bold hover:bg-nsg-red hover:text-white transition"
+                  className="bg-white text-black px-4 py-2 font-bold hover:bg-primary hover:text-white transition"
                 >
                   BUY NOW
                 </button>

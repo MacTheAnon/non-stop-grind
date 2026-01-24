@@ -37,7 +37,7 @@ export default function SinglePostPage() {
   }, [slug]);
 
   if (loading) return <div className="min-h-[50vh] flex items-center justify-center text-gray-500 font-mono text-sm animate-pulse">LOADING CONTENT...</div>;
-  if (!post) return <div className="min-h-[50vh] flex items-center justify-center text-nsg-red font-bold">404 - Article Not Found</div>;
+  if (!post) return <div className="min-h-[50vh] flex items-center justify-center text-primary font-bold">404 - Article Not Found</div>;
 
   return (
     <article className="max-w-4xl mx-auto pt-4 md:pt-10">
@@ -52,7 +52,7 @@ export default function SinglePostPage() {
 
       {/* HEADER SECTION */}
       <div className="text-center max-w-3xl mx-auto mb-10">
-        <span className="inline-block px-3 py-1 bg-gray-800 text-nsg-red border border-gray-700 text-[10px] font-bold tracking-widest uppercase rounded-full mb-4">
+        <span className="inline-block px-3 py-1 bg-gray-800 text-primary border border-gray-700 text-[10px] font-bold tracking-widest uppercase rounded-full mb-4">
           {post.category || 'Editorial'}
         </span>
         <h1 className="text-3xl md:text-5xl lg:text-6xl font-black leading-tight mb-6">

@@ -3,12 +3,13 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "../components/Navbar";
 import LiveWrapper from "../components/LiveWrapper"; 
+import { siteConfig } from "@/lib/site-config"; 
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Non Stop Grind",
-  description: "Daily Hip Hop & Culture",
+  title: siteConfig.name,
+  description: siteConfig.description, // Pulls "The #1 Hip Hop Platform"
 };
 
 export default function RootLayout({
@@ -18,7 +19,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${inter.className} bg-nsg-black text-white min-h-screen flex flex-col pb-24`}>
+      <body className={`${inter.className} bg-black text-white min-h-screen flex flex-col pb-24`}>
         <Navbar />
         
         {/* MOBILE WRAPPER FIX: 

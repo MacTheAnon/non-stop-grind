@@ -98,7 +98,7 @@ export default function FooterPlayer() {
         
         {/* LEFT: INFO */}
         <div className="flex flex-col pl-4 min-w-[120px]">
-            <span className="text-nsg-red font-bold text-[10px] tracking-widest uppercase mb-0.5">NOW PLAYING</span>
+            <span className="text-primary font-bold text-[10px] tracking-widest uppercase mb-0.5">NOW PLAYING</span>
             <span className="text-white text-sm font-medium truncate max-w-[200px] sm:max-w-xs">
                 {currentTitle}
             </span>
@@ -126,7 +126,7 @@ export default function FooterPlayer() {
             {/* SKIP */}
             <button 
                 onClick={() => { playNext(); setHasInteracted(true); }}
-                className="text-xl text-white hover:text-nsg-red transition hover:scale-110"
+                className="text-xl text-white hover:text-primary transition hover:scale-110"
             >
                 ⏭
             </button>

@@ -26,7 +26,7 @@ export default function InterviewRequest() {
   return (
     <div className="max-w-xl mx-auto py-16 px-4">
       <div className="text-center mb-10">
-        <h1 className="text-4xl font-black uppercase mb-4">Press & <span className="text-nsg-red">Interviews</span></h1>
+        <h1 className="text-4xl font-black uppercase mb-4">Press & <span className="text-primary">Interviews</span></h1>
         <p className="text-gray-400">Book an interview or press run with Non Stop Grind.</p>
       </div>
 

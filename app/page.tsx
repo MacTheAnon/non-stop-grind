@@ -2,7 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image'; // <--- Added this import
 import dbConnect from '../lib/dbConnect';
 import Trending from '../models/Trending';
-
+import { siteConfig } from '@/lib/site-config'; // Import the config
 // 1. Fetch Trending Songs from DB
 async function getTrending() {
   await dbConnect();
@@ -61,7 +61,7 @@ export default async function Home() {
 />
 
         <h1 className="text-5xl md:text-7xl font-black tracking-tighter mb-4">
-          DAILY <span className="text-nsg-red">HIP HOP</span>
+          DAILY <span className="text-primary">HIP HOP</span>
         </h1>
         <p className="text-xl text-gray-400 max-w-2xl mx-auto">
           The official hub for Non Stop Grind. Podcasts, Editorials, and Merch.
@@ -72,21 +72,21 @@ export default async function Home() {
       <div className="w-full max-w-6xl px-4 mb-24">
         <div className="flex items-center gap-3 mb-8 border-b border-gray-800 pb-4">
           <h2 className="text-3xl font-bold">📈 Trending Now</h2>
-          <span className="text-xs font-bold bg-nsg-red text-white px-2 py-1 rounded">HOT</span>
+          <span className="text-xs font-bold bg-primary text-white px-2 py-1 rounded">HOT</span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {trendingSongs.length === 0 ? (
-            <div className="col-span-2 text-center text-gray-500 py-10 bg-nsg-gray rounded border border-gray-800">
+            <div className="col-span-2 text-center text-gray-500 py-10 bg-secondary rounded border border-gray-800">
               <p>No trending songs yet.</p>
-              <p className="text-sm">Go to <Link href="/admin" className="text-nsg-red underline">/admin</Link> to feature music here.</p>
+              <p className="text-sm">Go to <Link href="/admin" className="text-primary underline">/admin</Link> to feature music here.</p>
             </div>
           ) : (
             trendingSongs.map((song: any) => {
               const embedUrl = getEmbedUrl(song.link);
               
               return (
-                <div key={song._id} className="bg-nsg-gray rounded-lg overflow-hidden border border-gray-800 hover:border-nsg-red transition">
+                <div key={song._id} className="bg-secondary rounded-lg overflow-hidden border border-gray-800 hover:border-primary transition">
                   {embedUrl ? (
                     <iframe 
                       src={embedUrl} 
@@ -125,14 +125,14 @@ export default async function Home() {
       {/* --- NAVIGATION CARDS --- */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-4xl px-4">
         <Link href="/blog">
-          <div className="bg-nsg-gray p-8 rounded-lg hover:border-nsg-red border border-transparent transition cursor-pointer h-full">
+          <div className="bg-secondary p-8 rounded-lg hover:border-primary border border-transparent transition cursor-pointer h-full">
             <h2 className="text-2xl font-bold mb-2">🔥 Latest Drops</h2>
             <p className="text-gray-400">Read our editorials and reviews on the newest albums.</p>
           </div>
         </Link>
         
         <Link href="/podcast">
-          <div className="bg-nsg-gray p-8 rounded-lg hover:border-nsg-red border border-transparent transition cursor-pointer h-full">
+          <div className="bg-secondary p-8 rounded-lg hover:border-primary border border-transparent transition cursor-pointer h-full">
             <h2 className="text-2xl font-bold mb-2">🎙️ Podcast</h2>
             <p className="text-gray-400">Listen to the latest episode of Non Stop Grind.</p>
           </div>

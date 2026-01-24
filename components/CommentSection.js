@@ -33,7 +33,7 @@ export default function CommentSection({ postId }) {
       <h3 className="text-2xl font-bold mb-6">Discussion ({comments.length})</h3>
 
       {/* Input Form */}
-      <form onSubmit={handleSubmit} className="mb-8 bg-nsg-gray p-4 rounded">
+      <form onSubmit={handleSubmit} className="mb-8 bg-secondary p-4 rounded">
         <input 
           className="w-full bg-black border border-gray-700 p-2 rounded mb-2 text-white" 
           placeholder="Your Name (aka)" 
@@ -46,7 +46,7 @@ export default function CommentSection({ postId }) {
           value={form.text}
           onChange={e => setForm({...form, text: e.target.value})}
         />
-        <button type="submit" className="bg-nsg-red px-6 py-2 font-bold rounded text-white uppercase text-sm">
+        <button type="submit" className="bg-primary px-6 py-2 font-bold rounded text-white uppercase text-sm">
           Post Comment
         </button>
       </form>
@@ -56,7 +56,7 @@ export default function CommentSection({ postId }) {
         {comments.map((c) => (
           <div key={c._id} className="border-b border-gray-800 pb-4">
             <div className="flex justify-between items-center mb-1">
-              <span className="font-bold text-nsg-red">{c.user}</span>
+              <span className="font-bold text-primary">{c.user}</span>
               <span className="text-xs text-gray-500">{new Date(c.createdAt).toLocaleDateString()}</span>
             </div>
             <p className="text-gray-300">{c.text}</p>

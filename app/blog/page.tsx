@@ -37,7 +37,7 @@ export default function Blog() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-gray-800 pb-6">
         <div>
           <h1 className="text-4xl md:text-6xl font-black uppercase tracking-tighter">
-            The <span className="text-nsg-red">Wire</span>
+            The <span className="text-primary">Wire</span>
           </h1>
           <p className="text-gray-400 mt-2 text-sm md:text-base max-w-md">
             Daily culture, music reviews, and industry editorials from Non Stop Grind.
@@ -70,7 +70,7 @@ export default function Blog() {
           )}
           
           <div className="absolute bottom-0 left-0 z-20 p-6 md:p-10 w-full md:max-w-3xl">
-            <span className="inline-block px-3 py-1 bg-nsg-red text-white text-[10px] font-bold tracking-widest uppercase rounded mb-3">
+            <span className="inline-block px-3 py-1 bg-primary text-white text-[10px] font-bold tracking-widest uppercase rounded mb-3">
               {heroPost.category || 'Featured'}
             </span>
             <h2 className="text-3xl md:text-5xl font-black leading-tight group-hover:text-gray-200 transition">
@@ -104,7 +104,7 @@ export default function Blog() {
             {/* Content */}
             <div className="flex flex-col flex-grow">
               <div className="flex justify-between items-center mb-2">
-                <span className="text-xs font-bold text-nsg-red uppercase tracking-widest">
+                <span className="text-xs font-bold text-primary uppercase tracking-widest">
                   {post.category || 'News'}
                 </span>
                 <span className="text-[10px] text-gray-500 font-mono">
@@ -112,7 +112,7 @@ export default function Blog() {
                 </span>
               </div>
               
-              <h3 className="text-xl font-bold leading-snug mb-2 group-hover:text-nsg-red transition">
+              <h3 className="text-xl font-bold leading-snug mb-2 group-hover:text-primary transition">
                 {post.title}
               </h3>
               

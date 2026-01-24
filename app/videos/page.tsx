@@ -21,12 +21,12 @@ export default function VideosPage() {
   return (
     <div className="max-w-7xl mx-auto py-10">
       <h1 className="text-4xl md:text-6xl font-black uppercase tracking-tighter mb-10 text-center">
-        NSG <span className="text-nsg-red">Visuals</span>
+        NSG <span className="text-primary">Visuals</span>
       </h1>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {videos.map((vid: any) => (
-          <a key={vid._id} href={vid.youtubeUrl} target="_blank" className="group block bg-black border border-gray-800 rounded-xl overflow-hidden hover:border-nsg-red transition-all">
+          <a key={vid._id} href={vid.youtubeUrl} target="_blank" className="group block bg-black border border-gray-800 rounded-xl overflow-hidden hover:border-primary transition-all">
             <div className="aspect-video relative overflow-hidden">
               <img 
                 src={getThumbnail(vid.youtubeUrl) || '/logo.png'} 
@@ -39,7 +39,7 @@ export default function VideosPage() {
             </div>
             <div className="p-4">
               <h3 className="font-bold text-white text-lg truncate">{vid.title}</h3>
-              <p className="text-nsg-red text-sm font-bold uppercase">{vid.artist}</p>
+              <p className="text-primary text-sm font-bold uppercase">{vid.artist}</p>
             </div>
           </a>
         ))}

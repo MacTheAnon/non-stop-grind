@@ -38,7 +38,7 @@ export default function YouTubeAudioPlayer() {
         disabled={!isReady} 
         className={`
           w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300
-          ${isReady ? 'bg-nsg-red cursor-pointer hover:scale-110' : 'bg-gray-600 cursor-wait'}
+          ${isReady ? 'bg-primary cursor-pointer hover:scale-110' : 'bg-gray-600 cursor-wait'}
           ${playing ? 'shadow-[0_0_20px_rgba(255,0,0,0.8)]' : 'shadow-none'}
         `}
       >
