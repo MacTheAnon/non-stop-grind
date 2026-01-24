@@ -18,8 +18,6 @@ export async function POST(req) {
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
 }
-
-// --- THIS WAS MISSING ---
 export async function DELETE(req) {
   await dbConnect();
   const { searchParams } = new URL(req.url);

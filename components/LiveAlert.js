@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
-import ReactPlayer from 'react-player/youtube';
+import ReactPlayer from 'react-player';
 
 export default function LiveAlert({ onLiveActive }) {
   const [status, setStatus] = useState({ isLive: false, videoUrl: '' });
