@@ -9,7 +9,7 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: siteConfig.name,
-  description: siteConfig.description, // Pulls "The #1 Hip Hop Platform"
+  description: siteConfig.description, 
 };
 
 export default function RootLayout({
