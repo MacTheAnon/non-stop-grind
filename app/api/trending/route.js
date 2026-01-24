@@ -18,3 +18,10 @@ export async function GET() {
   const trending = await Trending.find({}).sort({ createdAt: -1 });
   return NextResponse.json({ success: true, data: trending });
 }
+export async function DELETE(req) {
+  await dbConnect();
+  const { searchParams } = new URL(req.url);
+  const id = searchParams.get('id');
+  await Trending.findByIdAndDelete(id);
+  return NextResponse.json({ success: true });
+}

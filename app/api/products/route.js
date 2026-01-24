@@ -24,3 +24,10 @@ export async function POST(req) {
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
 }
+export async function DELETE(req) {
+  await dbConnect();
+  const { searchParams } = new URL(req.url);
+  const id = searchParams.get('id');
+  await Product.findByIdAndDelete(id);
+  return NextResponse.json({ success: true });
+}
