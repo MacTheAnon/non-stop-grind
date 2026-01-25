@@ -1,33 +1,16 @@
 @import "@uploadthing/react/styles.css";
 @import "tailwindcss";
-:root {
-  /* The Background Color (currently Black) */
-  --background: 0 0% 0%; 
-  /* The Text Color (currently White) */
-  --foreground: 0 0% 100%;
-  
-  /* The Brand Color (currently NSG Red - #ff0000) */
-  /* To change to Blue for a new client, just change this hex */
-  --primary: 0 100% 50%; 
-  
-  /* Secondary Accents (Dark Gray) */
-  --secondary: 0 0% 15%;
-}
 
-/* Tailwind Classes map to these variables */
-.bg-primary { background-color: hsl(var(--primary)); }
-.text-primary { color: hsl(var(--primary)); }
-.border-primary { border-color: hsl(var(--primary)); }
 @theme {
   /* --- THEME CONFIGURATION --- */
   
-  /* PRIMARY BRAND COLOR (Change this per client) */
-  /* Royal Blue: #4169E1 | Red: #ff0000 | Green: #10b981 */
+  /* PRIMARY BRAND COLOR (Royal Blue) */
+  /* Change this hex code to change the whole site's theme */
   --color-primary: #4169E1; 
 
   /* Background Colors */
-  --color-background: #0a0a0a; /* Was background */
-  --color-secondary: #1f1f1f;  /* Was secondary */
+  --color-background: #0a0a0a; /* Replaces nsg-black */
+  --color-secondary: #1f1f1f;  /* Replaces nsg-gray */
   
   /* Text Colors */
   --color-foreground: #ffffff;
