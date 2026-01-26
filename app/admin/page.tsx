@@ -259,6 +259,21 @@ export default function AdminDashboard() {
     }
   };
 
+  // --- HELPER: AUTO-GENERATE SLUG ---
+  const handleTitleChange = (e: any) => {
+    const title = e.target.value;
+    const generatedSlug = title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+
+    setBlogForm({ 
+      ...blogForm, 
+      title: title, 
+      slug: generatedSlug 
+    });
+  };
+
   // --- NEW: EDIT PRODUCT HANDLERS ---
   const handleEditProduct = (product: any) => {
     setEditingId(product._id);
@@ -648,7 +663,7 @@ export default function AdminDashboard() {
               <h2 className="text-xl font-bold mb-4 text-white">New Article</h2>
               
               <label className={labelStyle}>Title</label>
-              <input className={inputStyle} value={blogForm.title} onChange={e => setBlogForm({...blogForm, title: e.target.value})} placeholder="Article Headline" />
+              <input className={inputStyle} value={blogForm.title} onChange={handleTitleChange} placeholder="Article Headline" />
               
               <label className={labelStyle}>Slug (URL Friendly)</label>
               <input className={inputStyle} value={blogForm.slug} onChange={e => setBlogForm({...blogForm, slug: e.target.value})} placeholder="e.g. top-5-rappers" />
