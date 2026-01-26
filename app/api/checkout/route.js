@@ -8,8 +8,6 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 export async function POST(req) {
   try {
     const body = await req.json();
-    
-    // Use the domain from env, fallback if missing
     const domain = process.env.NEXT_PUBLIC_DOMAIN || process.env.NEXT_PUBLIC_URL;
 
     // ==========================================
@@ -18,20 +16,26 @@ export async function POST(req) {
     if (body.items && Array.isArray(body.items)) {
       const session = await stripe.checkout.sessions.create({
         payment_method_types: ['card'],
+        // HERE IS THE FIX: We attach metadata to the PRODUCT, not just the session
         line_items: body.items.map(item => ({
           price_data: {
             currency: 'usd',
-            product_data: { name: item.name },
+            product_data: { 
+              name: item.name,
+              metadata: {
+                printfulVariantId: item.printfulVariantId // This travels with the shirt
+              }
+            },
             unit_amount: item.price, 
           },
           quantity: item.quantity,
         })),
         mode: 'payment',
-        success_url: `${domain}/success`,
+        shipping_address_collection: { allowed_countries: ['US', 'CA', 'GB'] }, // Force address collection
+        success_url: `${domain}/success?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${domain}/shop`,
         metadata: {
-          type: 'merch',
-          printfulVariantId: body.items[0].printfulVariantId 
+          type: 'merch' 
         }
       });
 
@@ -44,13 +48,11 @@ export async function POST(req) {
     if (body.artistName && body.songTitle) {
       await dbConnect();
 
-      // 1. Save submission to DB as "unpaid" first
       const submission = await Submission.create({
         ...body,
         paymentStatus: 'unpaid'
       });
 
-      // 2. Create Stripe Session for $5.00 fee
       const session = await stripe.checkout.sessions.create({
         payment_method_types: ['card'],
         line_items: [
@@ -61,7 +63,7 @@ export async function POST(req) {
                 name: `Music Submission: ${body.songTitle}`,
                 description: `Priority Review for ${body.artistName}`,
               },
-              unit_amount: 500, // $5.00 USD
+              unit_amount: 500, // $5.00
             },
             quantity: 1,
           },
@@ -71,7 +73,7 @@ export async function POST(req) {
         cancel_url: `${domain}/submit`,
         metadata: {
           type: 'submission',
-          submissionId: submission._id.toString(), // Link payment to the DB record
+          submissionId: submission._id.toString(),
         },
       });
 

@@ -2,13 +2,14 @@ import { buffer } from 'micro';
 import Stripe from 'stripe';
 import dbConnect from '../../../lib/dbConnect';
 import Order from '../../../models/Order';
-import Submission from '../../../models/Submission'; // Ensure this exists
+import Submission from '../../../models/Submission';
+import { createPrintfulOrder } from '../../../lib/printful'; // Import the helper
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 export const config = {
   api: {
-    bodyParser: false, // Stripe requires the raw body to verify the signature
+    bodyParser: false,
   },
 };
 
@@ -26,46 +27,45 @@ export default async function handler(req, res) {
         process.env.STRIPE_WEBHOOK_SECRET
       );
     } catch (err) {
-      console.error(`⚠️  Webhook signature verification failed.`, err.message);
       return res.status(400).send(`Webhook Error: ${err.message}`);
     }
 
-    // Handle the checkout.session.completed event
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object;
       await dbConnect();
 
-      // Check the metadata to see what kind of payment this was
       const type = session.metadata?.type;
 
       try {
         // --- CASE 1: MUSIC SUBMISSION ---
         if (type === 'submission') {
           const submissionId = session.metadata.submissionId;
-          
           if (submissionId) {
             await Submission.findByIdAndUpdate(submissionId, {
               paymentStatus: 'paid',
               stripeSessionId: session.id,
             });
-            console.log(`✅ Submission ${submissionId} marked as paid.`);
+            console.log(`✅ Submission ${submissionId} paid.`);
           }
         } 
         
-        // --- CASE 2: MERCH ORDER ---
+        // --- CASE 2: MERCH ORDER (Now with Printful Automation) ---
         else if (type === 'merch') {
-          // Retrieve line items to get product details
-          const lineItems = await stripe.checkout.sessions.listLineItems(session.id);
+          // 1. Get the items and expand product data to find the Variant ID
+          const lineItems = await stripe.checkout.sessions.listLineItems(session.id, {
+            expand: ['data.price.product'],
+          });
           
           const orderItems = lineItems.data.map(item => ({
             name: item.description,
             quantity: item.quantity,
             price: item.amount_total,
-            // We can't get custom metadata from line items easily here without expanding,
-            // so for now we store basic info. If you need Variant IDs, you pass them in session metadata.
+            // Retrieve the Printful ID we saved in Step 3
+            printfulVariantId: item.price.product.metadata.printfulVariantId 
           }));
 
-          await Order.create({
+          // 2. Save to YOUR Database (MongoDB)
+          const newOrder = await Order.create({
             customerName: session.customer_details?.name,
             customerEmail: session.customer_details?.email,
             shippingDetails: session.shipping_details,
@@ -74,12 +74,25 @@ export default async function handler(req, res) {
             stripeSessionId: session.id,
             paymentStatus: 'paid',
           });
-          console.log(`✅ Order created for ${session.customer_details?.email}`);
+
+          console.log(`✅ MongoDB Order Created: ${newOrder._id}`);
+
+          // 3. SEND TO PRINTFUL (The Magic Step)
+          if (session.shipping_details) {
+            console.log("🚀 Sending to Printful...");
+            const printfulResult = await createPrintfulOrder(session.shipping_details, orderItems);
+            
+            if (printfulResult) {
+              console.log(`🎉 Printful Order Success: #${printfulResult.id}`);
+            } else {
+              console.error("⚠️ Printful creation failed (check logs)");
+            }
+          }
         }
 
       } catch (err) {
-        console.error('Error handling webhook DB update:', err);
-        return res.status(500).json({ error: 'Database update failed' });
+        console.error('Webhook Error:', err);
+        return res.status(500).json({ error: 'Webhook processing failed' });
       }
     }
 
