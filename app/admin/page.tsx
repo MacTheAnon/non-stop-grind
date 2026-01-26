@@ -61,14 +61,16 @@ export default function AdminDashboard() {
     flyerUrl: '' 
   });
 
+  // --- BLOG FORM (Updated with Cover Image) ---
   const [blogForm, setBlogForm] = useState({ 
     title: '', 
     content: '', 
     category: 'News', 
-    slug: '' 
+    slug: '',
+    coverImage: '' 
   });
 
-  // --- PRODUCT FORM (With Edit Support) ---
+  // --- PRODUCT FORM (With Edit Support & Variants) ---
   const [editingId, setEditingId] = useState<string | null>(null); // Tracks if we are editing
   const [productForm, setProductForm] = useState({
     name: '',
@@ -639,15 +641,18 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* 6. BLOG MANAGER */}
+        {/* 6. BLOG MANAGER (Updated) */}
         {activeTab === 'blog' && (
           <div className="space-y-6 animate-in fade-in">
             <div className="bg-gray-900 p-6 rounded-2xl border border-gray-800">
               <h2 className="text-xl font-bold mb-4 text-white">New Article</h2>
+              
               <label className={labelStyle}>Title</label>
-              <input className={inputStyle} value={blogForm.title} onChange={e => setBlogForm({...blogForm, title: e.target.value})} />
-              <label className={labelStyle}>Slug</label>
-              <input className={inputStyle} value={blogForm.slug} onChange={e => setBlogForm({...blogForm, slug: e.target.value})} />
+              <input className={inputStyle} value={blogForm.title} onChange={e => setBlogForm({...blogForm, title: e.target.value})} placeholder="Article Headline" />
+              
+              <label className={labelStyle}>Slug (URL Friendly)</label>
+              <input className={inputStyle} value={blogForm.slug} onChange={e => setBlogForm({...blogForm, slug: e.target.value})} placeholder="e.g. top-5-rappers" />
+              
               <label className={labelStyle}>Category</label>
               <select className={inputStyle} value={blogForm.category} onChange={e => setBlogForm({...blogForm, category: e.target.value})}>
                 <option>News</option>
@@ -655,10 +660,20 @@ export default function AdminDashboard() {
                 <option>Editorial</option>
                 <option>Interview</option>
               </select>
+
+              <label className={labelStyle}>Cover Image</label>
+              {blogForm.coverImage && (
+                <div className="mb-4">
+                  <img src={blogForm.coverImage} alt="Preview" className="w-full h-40 object-cover rounded border border-gray-700" />
+                </div>
+              )}
+              <MediaUploadBtn endpoint="imageUploader" onComplete={(url: any) => setBlogForm({...blogForm, coverImage: url})} />
+              
               <label className={labelStyle}>Content</label>
-              <textarea className={`${inputStyle} h-60`} value={blogForm.content} onChange={e => setBlogForm({...blogForm, content: e.target.value})} />
+              <textarea className={`${inputStyle} h-60`} value={blogForm.content} onChange={e => setBlogForm({...blogForm, content: e.target.value})} placeholder="Write your article here..." />
+              
               <button 
-                onClick={() => submit('/api/posts', blogForm, () => setBlogForm({ title: '', content: '', category: 'News', slug: '' }))} 
+                onClick={() => submit('/api/posts', blogForm, () => setBlogForm({ title: '', content: '', category: 'News', slug: '', coverImage: '' }))} 
                 className="w-full bg-red-600 text-white font-bold py-4 rounded-xl text-lg hover:brightness-110 transition"
               >
                 PUBLISH POST

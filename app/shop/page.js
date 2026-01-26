@@ -11,7 +11,7 @@ export default function Shop() {
   const [products, setProducts] = useState([]);
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [selections, setSelections] = useState({}); // Stores selected variant for each product
+  const [selections, setSelections] = useState({}); 
 
   useEffect(() => {
     fetch('/api/products')
@@ -21,16 +21,11 @@ export default function Shop() {
       });
   }, []);
 
-  // --- HANDLE VARIANT SELECTION ---
   const handleSelectionChange = (productId, variant) => {
-    setSelections(prev => ({
-      ...prev,
-      [productId]: variant
-    }));
+    setSelections(prev => ({ ...prev, [productId]: variant }));
   };
 
   const addToCart = (product) => {
-    // 1. Get Selected Variant (or default to first one)
     const selectedVariant = selections[product._id] || product.variants[0];
 
     if (!selectedVariant) {
@@ -39,10 +34,10 @@ export default function Shop() {
     }
 
     const cartItem = {
-      id: `${product._id}-${selectedVariant.printfulVariantId}`, // Unique Cart ID
+      id: `${product._id}-${selectedVariant.printfulVariantId}`, 
       productId: product._id,
-      name: `${product.name} (${selectedVariant.name})`, // e.g., "Tee (Black / L)"
-      price: selectedVariant.price, // Use the variant price (e.g., $35 for 3XL)
+      name: `${product.name} (${selectedVariant.name})`, 
+      price: selectedVariant.price, 
       printfulVariantId: selectedVariant.printfulVariantId,
       image: product.image,
       quantity: 1,
@@ -69,13 +64,12 @@ export default function Shop() {
 
   const cartTotal = cart.reduce((acc, item) => acc + item.price, 0);
 
-  // Brand Name Split
   const nameParts = siteConfig.name.split(' ');
   const lastName = nameParts.pop();
   const firstName = nameParts.join(' ');
 
   return (
-    <div className="min-h-screen bg-black pb-24">
+    <div className="min-h-screen bg-black pb-32">
       
       {/* HEADER */}
       <div className="pt-12 pb-8 px-4 text-center">
@@ -88,7 +82,6 @@ export default function Shop() {
       {/* PRODUCTS GRID */}
       <div className="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8">
         {products.map((product) => {
-          // Default to first variant if nothing selected yet
           const currentSelection = selections[product._id] || product.variants[0];
           
           return (
@@ -143,9 +136,9 @@ export default function Shop() {
         })}
       </div>
 
-      {/* CART MODAL */}
+      {/* CART MODAL (FIXED: z-index increased to 100 to stay above Player) */}
       {isCartOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/80 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[100] flex justify-end bg-black/80 backdrop-blur-sm">
           <div className="w-full max-w-md bg-[#0a0a0a] border-l border-gray-800 h-full p-6 flex flex-col shadow-2xl animate-in slide-in-from-right">
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-2xl font-black text-white uppercase">Your Cart ({cart.length})</h2>
@@ -168,7 +161,7 @@ export default function Shop() {
               ))}
             </div>
 
-            <div className="pt-6 border-t border-gray-800">
+            <div className="pt-6 border-t border-gray-800 pb-10">
               <div className="flex justify-between items-center mb-4">
                 <span className="text-gray-400">Total</span>
                 <span className="text-2xl font-black text-white">${(cartTotal / 100).toFixed(2)}</span>
