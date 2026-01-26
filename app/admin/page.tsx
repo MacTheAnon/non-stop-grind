@@ -68,13 +68,16 @@ export default function AdminDashboard() {
     slug: '' 
   });
 
-  const [productForm, setProductForm] = useState({ 
-    name: '', 
-    price: 0, 
-    printfulVariantId: 0, 
-    description: '', 
-    image: '' 
+  // --- UPDATED PRODUCT FORM (Supports Variants) ---
+  const [productForm, setProductForm] = useState({
+    name: '',
+    description: '',
+    price: 0, // Base display price
+    image: '',
+    variants: [] as { name: string; price: number; printfulVariantId: string }[]
   });
+  // Temp state for adding a single variant
+  const [tempVariant, setTempVariant] = useState({ name: '', price: 0, printfulVariantId: '' });
 
   const [podcastForm, setPodcastForm] = useState({ 
     title: '', 
@@ -251,6 +254,16 @@ export default function AdminDashboard() {
     } catch (e) {
       alert("Error saving");
     }
+  };
+
+  // --- VARIANT HANDLER (NEW) ---
+  const addVariant = () => {
+    if (!tempVariant.name || !tempVariant.printfulVariantId) return alert("Fill in variant info");
+    setProductForm({
+      ...productForm,
+      variants: [...productForm.variants, { ...tempVariant, price: tempVariant.price * 100 }] // Store in cents
+    });
+    setTempVariant({ name: '', price: 0, printfulVariantId: '' }); // Reset temp inputs
   };
 
   // =========================================================================
@@ -602,37 +615,70 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* 7. PRODUCTS MANAGER */}
+        {/* 7. PRODUCTS MANAGER (WITH VARIANTS) */}
         {activeTab === 'product' && (
           <div className="space-y-6 animate-in fade-in">
             <div className="bg-gray-900 p-6 rounded-2xl border border-gray-800">
               <h2 className="text-xl font-bold mb-4 text-white">New Product</h2>
-              <label className={labelStyle}>Name</label>
-              <input className={inputStyle} value={productForm.name} onChange={e => setProductForm({...productForm, name: e.target.value})} />
-              <label className={labelStyle}>Desc</label>
+              
+              <label className={labelStyle}>Product Name</label>
+              <input className={inputStyle} value={productForm.name} onChange={e => setProductForm({...productForm, name: e.target.value})} placeholder="e.g. Premium Tee" />
+              
+              <label className={labelStyle}>Description</label>
               <input className={inputStyle} value={productForm.description} onChange={e => setProductForm({...productForm, description: e.target.value})} />
-              <label className={labelStyle}>Price ($)</label>
-              <input className={inputStyle} type="number" value={productForm.price || ''} onChange={e => setProductForm({...productForm, price: Number(e.target.value)})} />
-              <label className={labelStyle}>Image</label>
+              
+              <label className={labelStyle}>Display Price ($)</label>
+              <input type="number" className={inputStyle} value={productForm.price || ''} onChange={e => setProductForm({...productForm, price: Number(e.target.value)})} placeholder="Base price e.g. 28.50" />
+              
+              <label className={labelStyle}>Product Image</label>
               <MediaUploadBtn endpoint="imageUploader" onComplete={(url: any) => setProductForm({...productForm, image: url})} />
-              <label className={labelStyle}>Printful ID</label>
-              <input className={inputStyle} type="number" value={productForm.printfulVariantId || ''} onChange={e => setProductForm({...productForm, printfulVariantId: Number(e.target.value)})} />
+
+              {/* VARIANTS SECTION */}
+              <div className="bg-black/50 p-4 rounded-xl border border-gray-700 mb-6">
+                <h3 className="text-sm font-bold text-white mb-3 uppercase">Add Sizes / Colors</h3>
+                
+                <div className="grid grid-cols-2 gap-2">
+                   <div>
+                     <label className="text-xs text-gray-500">Variant Name</label>
+                     <input className="w-full bg-gray-800 text-white p-2 rounded text-sm border border-gray-600" placeholder="Black / S" value={tempVariant.name} onChange={e => setTempVariant({...tempVariant, name: e.target.value})} />
+                   </div>
+                   <div>
+                     <label className="text-xs text-gray-500">Price ($)</label>
+                     <input type="number" className="w-full bg-gray-800 text-white p-2 rounded text-sm border border-gray-600" placeholder="28.50" value={tempVariant.price || ''} onChange={e => setTempVariant({...tempVariant, price: Number(e.target.value)})} />
+                   </div>
+                </div>
+                <div className="mt-2">
+                   <label className="text-xs text-gray-500">Printful Sync ID (Numeric)</label>
+                   <input className="w-full bg-gray-800 text-white p-2 rounded text-sm border border-gray-600" placeholder="e.g. 12345678" value={tempVariant.printfulVariantId} onChange={e => setTempVariant({...tempVariant, printfulVariantId: e.target.value})} />
+                </div>
+                
+                <button onClick={addVariant} className="mt-3 w-full bg-gray-700 text-white text-xs font-bold py-2 rounded hover:bg-gray-600 transition">
+                  + Add Variant to List
+                </button>
+
+                {/* List of added variants */}
+                <div className="mt-4 space-y-1">
+                  {productForm.variants.map((v, i) => (
+                    <div key={i} className="flex justify-between text-xs text-gray-400 bg-gray-800 p-2 rounded">
+                      <span>{v.name} (${v.price / 100})</span>
+                      <span className="font-mono">{v.printfulVariantId}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               <button 
-                onClick={() => submit('/api/products', { ...productForm, price: productForm.price * 100 }, () => setProductForm({ name: '', price: 0, description: '', image: '', printfulVariantId: 0 }))} 
+                onClick={() => submit('/api/products', { ...productForm, price: productForm.price * 100 }, () => setProductForm({ name: '', price: 0, description: '', image: '', variants: [] }))} 
                 className="w-full bg-green-600 text-white font-bold py-4 rounded-xl text-lg"
               >
-                ADD ITEM
+                SAVE PRODUCT
               </button>
             </div>
+
             <div className="bg-gray-900 p-6 rounded-2xl border border-gray-800">
               <h2 className="text-xl font-bold mb-4 text-white">Inventory ({productsList.length})</h2>
               {productsList.map(p => (
-                <ListItem 
-                  key={p._id} 
-                  title={p.name} 
-                  subtitle={`$${(p.price/100).toFixed(2)}`} 
-                  onDelete={() => remove('/api/products', p._id)} 
-                />
+                <ListItem key={p._id} title={p.name} subtitle={`${p.variants?.length || 0} variants`} onDelete={() => remove('/api/products', p._id)} />
               ))}
             </div>
           </div>
