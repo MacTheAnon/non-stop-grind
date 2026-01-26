@@ -2,7 +2,7 @@ import { buffer } from 'micro';
 import Stripe from 'stripe';
 import axios from 'axios';
 import dbConnect from '../../../lib/dbConnect';
-import Order from '../../../models/Order'; // You'll create this model similar to Product
+import Order from '../models/Order'; // You'll create this model similar to Product'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
