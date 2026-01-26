@@ -68,7 +68,8 @@ export default function AdminDashboard() {
     slug: '' 
   });
 
-  // --- UPDATED PRODUCT FORM (Supports Variants) ---
+  // --- PRODUCT FORM (With Edit Support) ---
+  const [editingId, setEditingId] = useState<string | null>(null); // Tracks if we are editing
   const [productForm, setProductForm] = useState({
     name: '',
     description: '',
@@ -256,7 +257,53 @@ export default function AdminDashboard() {
     }
   };
 
-  // --- VARIANT HANDLER (NEW) ---
+  // --- NEW: EDIT PRODUCT HANDLERS ---
+  const handleEditProduct = (product: any) => {
+    setEditingId(product._id);
+    setProductForm({
+      name: product.name,
+      description: product.description,
+      // Convert cents back to display price
+      price: product.price ? product.price / 100 : 0, 
+      image: product.image,
+      // Clone variants so we don't mutate state directly
+      variants: product.variants ? product.variants.map((v: any) => ({ ...v })) : []
+    });
+    // Scroll to form
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setProductForm({ name: '', price: 0, description: '', image: '', variants: [] });
+  };
+
+  const saveProduct = async () => {
+    try {
+      const payload = {
+        ...productForm,
+        price: productForm.price * 100, // Convert to cents
+        _id: editingId // Include ID if editing (backend needs this)
+      };
+
+      if (editingId) {
+        // Update existing (PUT)
+        await axios.put('/api/products', payload);
+        alert('✅ Product Updated!');
+      } else {
+        // Create new (POST)
+        await axios.post('/api/products', payload);
+        alert('✅ Product Created!');
+      }
+      
+      cancelEdit(); // Reset form
+      refreshAllData();
+    } catch (e: any) {
+      alert(`Error saving product: ${e.response?.data?.error || e.message}`);
+    }
+  };
+
+  // --- VARIANT HANDLER ---
   const addVariant = () => {
     if (!tempVariant.name || !tempVariant.printfulVariantId) return alert("Fill in variant info");
     setProductForm({
@@ -264,6 +311,12 @@ export default function AdminDashboard() {
       variants: [...productForm.variants, { ...tempVariant, price: tempVariant.price * 100 }] // Store in cents
     });
     setTempVariant({ name: '', price: 0, printfulVariantId: '' }); // Reset temp inputs
+  };
+
+  const removeVariant = (index: number) => {
+    const updated = [...productForm.variants];
+    updated.splice(index, 1);
+    setProductForm({ ...productForm, variants: updated });
   };
 
   // =========================================================================
@@ -305,7 +358,7 @@ export default function AdminDashboard() {
     </div>
   );
 
-  const ListItem = ({ title, subtitle, onDelete }: any) => (
+  const ListItem = ({ title, subtitle, onDelete, onEdit }: any) => (
     <div className="flex justify-between items-center p-4 rounded-xl bg-black border border-gray-800 animate-in fade-in mb-2">
       <div className="overflow-hidden mr-4">
         <h3 className="font-bold text-white truncate text-sm md:text-base">
@@ -317,12 +370,22 @@ export default function AdminDashboard() {
           </p>
         )}
       </div>
-      <button
-        onClick={onDelete}
-        className="px-4 py-2 bg-red-900/30 text-red-500 rounded-lg text-xs font-bold border border-red-900 hover:bg-red-900 hover:text-white transition"
-      >
-        DEL
-      </button>
+      <div className="flex gap-2">
+        {onEdit && (
+          <button 
+            onClick={onEdit} 
+            className="px-4 py-2 bg-blue-900/30 text-blue-500 rounded-lg text-xs font-bold border border-blue-900 hover:bg-blue-900 hover:text-white transition"
+          >
+            EDIT
+          </button>
+        )}
+        <button
+          onClick={onDelete}
+          className="px-4 py-2 bg-red-900/30 text-red-500 rounded-lg text-xs font-bold border border-red-900 hover:bg-red-900 hover:text-white transition"
+        >
+          DEL
+        </button>
+      </div>
     </div>
   );
 
@@ -615,11 +678,14 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* 7. PRODUCTS MANAGER (WITH VARIANTS) */}
+        {/* 7. PRODUCTS MANAGER (UPDATED: Edit + Variants) */}
         {activeTab === 'product' && (
           <div className="space-y-6 animate-in fade-in">
-            <div className="bg-gray-900 p-6 rounded-2xl border border-gray-800">
-              <h2 className="text-xl font-bold mb-4 text-white">New Product</h2>
+            <div className={`p-6 rounded-2xl border ${editingId ? 'bg-blue-900/10 border-blue-600' : 'bg-gray-900 border-gray-800'}`}>
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-xl font-bold text-white">{editingId ? 'Edit Product' : 'New Product'}</h2>
+                {editingId && <button onClick={cancelEdit} className="text-sm text-gray-400 underline hover:text-white">Cancel Edit</button>}
+              </div>
               
               <label className={labelStyle}>Product Name</label>
               <input className={inputStyle} value={productForm.name} onChange={e => setProductForm({...productForm, name: e.target.value})} placeholder="e.g. Premium Tee" />
@@ -628,9 +694,14 @@ export default function AdminDashboard() {
               <input className={inputStyle} value={productForm.description} onChange={e => setProductForm({...productForm, description: e.target.value})} />
               
               <label className={labelStyle}>Display Price ($)</label>
-              <input type="number" className={inputStyle} value={productForm.price || ''} onChange={e => setProductForm({...productForm, price: Number(e.target.value)})} placeholder="Base price e.g. 28.50" />
+              <input type="number" className={inputStyle} value={productForm.price || ''} onChange={e => setProductForm({...productForm, price: Number(e.target.value)})} placeholder="28.50" />
               
               <label className={labelStyle}>Product Image</label>
+              {productForm.image && (
+                <div className="mb-4">
+                  <img src={productForm.image} alt="Preview" className="w-20 h-20 object-cover rounded border border-gray-700" />
+                </div>
+              )}
               <MediaUploadBtn endpoint="imageUploader" onComplete={(url: any) => setProductForm({...productForm, image: url})} />
 
               {/* VARIANTS SECTION */}
@@ -659,26 +730,32 @@ export default function AdminDashboard() {
                 {/* List of added variants */}
                 <div className="mt-4 space-y-1">
                   {productForm.variants.map((v, i) => (
-                    <div key={i} className="flex justify-between text-xs text-gray-400 bg-gray-800 p-2 rounded">
-                      <span>{v.name} (${v.price / 100})</span>
-                      <span className="font-mono">{v.printfulVariantId}</span>
+                    <div key={i} className="flex justify-between text-xs text-gray-400 bg-gray-800 p-2 rounded items-center">
+                      <span>{v.name} (${v.price / 100}) - ID: {v.printfulVariantId}</span>
+                      <button onClick={() => removeVariant(i)} className="text-red-500 font-bold hover:text-white px-2">✕</button>
                     </div>
                   ))}
                 </div>
               </div>
 
               <button 
-                onClick={() => submit('/api/products', { ...productForm, price: productForm.price * 100 }, () => setProductForm({ name: '', price: 0, description: '', image: '', variants: [] }))} 
-                className="w-full bg-green-600 text-white font-bold py-4 rounded-xl text-lg"
+                onClick={saveProduct} 
+                className={`w-full font-bold py-4 rounded-xl text-lg text-white transition ${editingId ? 'bg-blue-600 hover:bg-blue-700' : 'bg-green-600 hover:bg-green-700'}`}
               >
-                SAVE PRODUCT
+                {editingId ? 'UPDATE PRODUCT' : 'SAVE PRODUCT'}
               </button>
             </div>
 
             <div className="bg-gray-900 p-6 rounded-2xl border border-gray-800">
               <h2 className="text-xl font-bold mb-4 text-white">Inventory ({productsList.length})</h2>
               {productsList.map(p => (
-                <ListItem key={p._id} title={p.name} subtitle={`${p.variants?.length || 0} variants`} onDelete={() => remove('/api/products', p._id)} />
+                <ListItem 
+                  key={p._id} 
+                  title={p.name} 
+                  subtitle={`$${(p.price/100).toFixed(2)} | ${p.variants?.length || 0} variants`} 
+                  onDelete={() => remove('/api/products', p._id)} 
+                  onEdit={() => handleEditProduct(p)}
+                />
               ))}
             </div>
           </div>
