@@ -7,6 +7,50 @@ import { siteConfig } from '@/lib/site-config';
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
 
+// --- COUNTDOWN COMPONENT ---
+function CountdownTimer() {
+  // Set your drop date here! (e.g. 7 days from now)
+  // You can change this date manually for every new drop
+  const targetDate = new Date('2026-03-01T00:00:00').getTime(); 
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const now = new Date().getTime();
+      const distance = targetDate - now;
+
+      if (distance < 0) {
+        clearInterval(interval);
+        return;
+      }
+
+      setTimeLeft({
+        days: Math.floor(distance / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+        minutes: Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)),
+        seconds: Math.floor((distance % (1000 * 60)) / 1000),
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [targetDate]);
+
+  return (
+    <div className="bg-gradient-to-r from-red-900/40 to-black border-y border-red-900/50 text-center py-4 mb-12 backdrop-blur-md">
+      <p className="text-xs font-bold text-red-500 tracking-[0.3em] uppercase mb-2 animate-pulse">Next Collection Drops In</p>
+      <div className="flex justify-center gap-4 md:gap-8 text-white font-mono">
+        <div className="flex flex-col"><span className="text-3xl md:text-5xl font-black">{timeLeft.days}</span><span className="text-[10px] text-gray-500 uppercase">Days</span></div>
+        <div className="text-3xl md:text-5xl font-black text-gray-700">:</div>
+        <div className="flex flex-col"><span className="text-3xl md:text-5xl font-black">{timeLeft.hours}</span><span className="text-[10px] text-gray-500 uppercase">Hours</span></div>
+        <div className="text-3xl md:text-5xl font-black text-gray-700">:</div>
+        <div className="flex flex-col"><span className="text-3xl md:text-5xl font-black">{timeLeft.minutes}</span><span className="text-[10px] text-gray-500 uppercase">Mins</span></div>
+        <div className="text-3xl md:text-5xl font-black text-gray-700">:</div>
+        <div className="flex flex-col"><span className="text-3xl md:text-5xl font-black">{timeLeft.seconds}</span><span className="text-[10px] text-gray-500 uppercase">Secs</span></div>
+      </div>
+    </div>
+  );
+}
+
 export default function Shop() {
   const [products, setProducts] = useState([]);
   const [cart, setCart] = useState([]);
@@ -78,6 +122,9 @@ export default function Shop() {
         </h1>
         <p className="text-gray-400">Official Merchandise & Exclusive Drops</p>
       </div>
+
+      {/* --- INSERT COUNTDOWN HERE --- */}
+      <CountdownTimer />
 
       {/* PRODUCTS GRID */}
       <div className="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8">
