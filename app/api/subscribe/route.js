@@ -16,7 +16,7 @@ export async function POST(req) {
     // 2. Send Welcome Email (If API Key exists)
     if (resend) {
       await resend.emails.send({
-        from: 'Non Stop Grind <onboarding@resend.dev>', // Change this to your verified domain later
+        from: 'Non Stop Grind <info@nsgthelabel.com', // Change this to your verified domain later
         to: email,
         subject: 'Welcome to the Family 🚀',
         html: `
