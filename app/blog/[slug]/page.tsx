@@ -35,8 +35,10 @@ async function getData(slug: string) {
 }
 
 // --- 2. SEO METADATA GENERATOR ---
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params; // <--- AWAIT PARAMS HERE
   const data = await getData(params.slug);
+  
   if (!data || !data.post) return { title: 'Article Not Found' };
 
   return {
@@ -57,7 +59,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 }
 
 // --- 3. PAGE COMPONENT ---
-export default async function SinglePostPage({ params }: { params: { slug: string } }) {
+export default async function SinglePostPage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params; // <--- AWAIT PARAMS HERE
   const data = await getData(params.slug);
 
   if (!data) return notFound();
