@@ -87,7 +87,7 @@ export default async function SinglePostPage(props: { params: Promise<{ slug: st
           {post.title}
         </h1>
         <div className="flex justify-center items-center gap-4 text-xs md:text-sm text-gray-400 font-mono border-t border-b border-gray-800 py-4">
-          <span>By KGMAC</span>
+          <span>By Kaleb McIntosh</span>
           <span>•</span>
           <span>{new Date(post.createdAt).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
         </div>
