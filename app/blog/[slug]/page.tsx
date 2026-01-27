@@ -23,7 +23,6 @@ async function getData(slug: string) {
   if (!post) return null;
 
   // Fetch a Random "Related Product" for the CTA
-  // (We skip random amount to pick one)
   const count = await Product.countDocuments();
   const random = Math.floor(Math.random() * count);
   const featuredProduct = await Product.findOne().skip(random).lean();

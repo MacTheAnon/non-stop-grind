@@ -29,6 +29,6 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     "**/*.mts"
-, "app/api/subscribe/route.js", "components/YoutubeAudioPlayer.js", "lib/config.js", "lib/config.js", "components/YoutubeAudioPlayer.js"  ],
+, "app/api/subscribe/route.js", "components/YoutubeAudioPlayer.js", "lib/config.js", "lib/config.js", "components/YoutubeAudioPlayer.js", "app/api/posts/[slug]/route.js"  ],
   "exclude": ["node_modules"]
 }
