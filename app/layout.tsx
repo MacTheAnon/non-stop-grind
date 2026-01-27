@@ -90,8 +90,8 @@ export default function RootLayout({
     "logo": "https://nsgthelabel.com/logo.png",
     "sameAs": [
       "https://www.instagram.com/nonstopgrind",
-      "https://twitter.com/nonstopgrind",
-      "https://www.youtube.com/@nonstopgrind"
+      "https://www.youtube.com/@nsgthelabel"
+      
     ],
     "description": siteConfig.description
   };
