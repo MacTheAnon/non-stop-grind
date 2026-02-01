@@ -1,23 +1,34 @@
-@import "@uploadthing/react/styles.css";
 @import "tailwindcss";
+@plugin "@tailwindcss/typography"; 
 
+/* --- THEME CONFIGURATION --- */
 @theme {
-  /* --- THEME CONFIGURATION --- */
-  
-  /* PRIMARY BRAND COLOR (Royal Blue) */
-  /* Change this hex code to change the whole site's theme */
+  /* PRIMARY BRAND COLOR (Red) */
   --color-primary: #ff0000; 
 
   /* Background Colors */
-  --color-background: #0a0a0a; /* Replaces nsg-black */
-  --color-secondary: #1f1f1f;  /* Replaces nsg-gray */
+  --color-background: #000000;
+  --color-secondary: #111111;
   
   /* Text Colors */
   --color-foreground: #ffffff;
 }
 
-/* Base styles */
+/* --- BASE STYLES --- */
+:root {
+  --background: #000000;
+  --foreground: #ffffff;
+}
+
 body {
   background-color: var(--color-background);
   color: var(--color-foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* --- CUSTOM UTILITIES --- */
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
 }
