@@ -1,29 +1,32 @@
+@import "@uploadthing/react/styles.css";
 @import "tailwindcss";
 @plugin "@tailwindcss/typography"; 
 
-/* --- THEME CONFIGURATION --- */
+/* --- THEME CONFIGURATION (Tailwind v4) --- */
 @theme {
-  /* PRIMARY BRAND COLOR (Red) */
+  /* Brand Colors */
   --color-primary: #ff0000; 
 
-  /* Background Colors */
+  /* Backgrounds */
   --color-background: #000000;
   --color-secondary: #111111;
   
-  /* Text Colors */
+  /* Text */
   --color-foreground: #ffffff;
 }
 
-/* --- BASE STYLES --- */
+/* --- BASE VARIABLES --- */
 :root {
   --background: #000000;
   --foreground: #ffffff;
 }
 
+/* --- GLOBAL STYLES --- */
 body {
   background-color: var(--color-background);
   color: var(--color-foreground);
   font-family: Arial, Helvetica, sans-serif;
+  overflow-x: hidden; /* Prevents side-scrolling on mobile */
 }
 
 /* --- CUSTOM UTILITIES --- */
