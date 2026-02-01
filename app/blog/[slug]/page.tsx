@@ -7,6 +7,7 @@ import Post from '@/models/Post';
 import Product from '@/models/Product';
 import CommentSection from '@/components/CommentSection';
 import mongoose from 'mongoose';
+import ReactMarkdown from 'react-markdown'; // <--- NEW IMPORT
 
 // --- 1. FETCH DATA (Server-Side) ---
 async function getData(slug: string) {
@@ -27,7 +28,6 @@ async function getData(slug: string) {
   const random = Math.floor(Math.random() * count);
   const featuredProduct = await Product.findOne().skip(random).lean();
 
-  // Serialize MongoDB objects (convert _id/dates to strings) for Next.js
   return { 
     post: JSON.parse(JSON.stringify(post)), 
     featuredProduct: featuredProduct ? JSON.parse(JSON.stringify(featuredProduct)) : null 
@@ -36,14 +36,14 @@ async function getData(slug: string) {
 
 // --- 2. SEO METADATA GENERATOR ---
 export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const params = await props.params; // <--- AWAIT PARAMS HERE
+  const params = await props.params;
   const data = await getData(params.slug);
   
   if (!data || !data.post) return { title: 'Article Not Found' };
 
   return {
     title: data.post.title,
-    description: data.post.content.substring(0, 160) + '...', // First 160 chars
+    description: data.post.content.substring(0, 160) + '...', 
     openGraph: {
       title: data.post.title,
       description: data.post.content.substring(0, 160) + '...',
@@ -60,7 +60,7 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
 
 // --- 3. PAGE COMPONENT ---
 export default async function SinglePostPage(props: { params: Promise<{ slug: string }> }) {
-  const params = await props.params; // <--- AWAIT PARAMS HERE
+  const params = await props.params;
   const data = await getData(params.slug);
 
   if (!data) return notFound();
@@ -105,16 +105,16 @@ export default async function SinglePostPage(props: { params: Promise<{ slug: st
         </div>
       )}
 
-      {/* ARTICLE CONTENT */}
+      {/* ARTICLE CONTENT (NOW WITH MARKDOWN) */}
       <div className="prose prose-invert prose-lg md:prose-xl max-w-2xl mx-auto text-gray-300 leading-relaxed mb-16">
-        <p className="whitespace-pre-wrap">{post.content}</p>
+        {/* Replaced <p> with <ReactMarkdown> */}
+        <ReactMarkdown>{post.content}</ReactMarkdown>
       </div>
 
       {/* --- FEATURE: RELATED PRODUCT (SHOP THE LOOK) --- */}
       {featuredProduct && (
         <div className="max-w-2xl mx-auto mb-16">
           <div className="bg-gradient-to-r from-[#111] to-[#0a0a0a] border border-gray-800 rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-center gap-6 shadow-2xl relative overflow-hidden group">
-            {/* Background Glow */}
             <div className="absolute top-0 right-0 w-64 h-64 bg-red-900/10 rounded-full blur-[80px] -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
             
             <div className="relative w-32 h-32 md:w-40 md:h-40 bg-gray-800 rounded-xl overflow-hidden shrink-0 border border-gray-700">
